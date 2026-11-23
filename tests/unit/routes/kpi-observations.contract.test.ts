@@ -16,9 +16,15 @@ const serviceState = vi.hoisted(() => ({
   reviewKpiObservation: vi.fn(),
 }));
 
-vi.mock('../../../server/lib/auth/provided-fund-scope', () => ({
-  enforceProvidedFundScope: fundScopeState.enforceProvidedFundScope,
-}));
+vi.mock('../../../server/lib/auth/provided-fund-scope', async () => {
+  const actual = await vi.importActual<
+    typeof import('../../../server/lib/auth/provided-fund-scope')
+  >('../../../server/lib/auth/provided-fund-scope');
+  return {
+    ...actual,
+    enforceProvidedFundScope: fundScopeState.enforceProvidedFundScope,
+  };
+});
 
 vi.mock('../../../server/services/kpi/kpi-observation-service', async () => {
   const actual = await vi.importActual<
@@ -104,12 +110,36 @@ const CREATE_BODY = {
   submittedAt: '2026-07-05T09:00:00.000Z',
 };
 
-function makeApp() {
+interface TestUser {
+  id: string;
+  sub: string;
+  role: string;
+  fundIds: number[];
+  lpId?: number;
+}
+
+function makeApp(user?: TestUser) {
   const app = express();
   app.use(express.json());
+  if (user !== undefined) {
+    app.use((req, _res, next) => {
+      (req as Request & { user: TestUser }).user = user;
+      next();
+    });
+  }
   app.use(kpiObservationsRouter);
   app.use((_req, res) => res.status(404).json({ error: 'not_found' }));
   return app;
+}
+
+function user(role: string, lpId?: number): TestUser {
+  return {
+    id: '9',
+    sub: '9',
+    role,
+    fundIds: [1],
+    ...(lpId === undefined ? {} : { lpId }),
+  };
 }
 
 function csvBase64(...rows: string[]): string {
@@ -367,5 +397,59 @@ describe('KPI observation routes', () => {
 
     expect(response.status).toBe(403);
     expect(serviceState.createKpiObservation).not.toHaveBeenCalled();
+  });
+
+  it.each(['admin', 'partner', 'analyst'])(
+    'allows admitted role %s through every KPI write-role guard',
+    async (role) => {
+      const app = makeApp(user(role));
+      const responses = await Promise.all([
+        request(app).post('/api/funds/1/kpi-observations').send(CREATE_BODY),
+        request(app).post('/api/funds/1/kpi-observations/imports').send({}),
+        request(app)
+          .patch('/api/funds/1/kpi-observations/9/review')
+          .send({ reviewStatus: 'accepted' }),
+      ]);
+
+      expect(responses.map((response) => response.status)).toEqual([428, 428, 428]);
+      expect(responses.every((response) => response.body.code !== 'TEAM_WRITE_REQUIRED')).toBe(
+        true
+      );
+      expect(serviceState.createKpiObservation).not.toHaveBeenCalled();
+      expect(serviceState.loadKpiObservation).not.toHaveBeenCalled();
+      expect(serviceState.reviewKpiObservation).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each([
+    ['non-team user', user('user')],
+    ['LP-linked analyst', user('analyst', 77)],
+  ])('denies %s before every KPI mutation', async (_label, principal) => {
+    const app = makeApp(principal);
+    const responses = await Promise.all([
+      request(app)
+        .post('/api/funds/1/kpi-observations')
+        .set('Idempotency-Key', 'denied-create')
+        .send(CREATE_BODY),
+      request(app)
+        .post('/api/funds/1/kpi-observations/imports')
+        .set('Idempotency-Key', 'denied-import')
+        .send({}),
+      request(app)
+        .patch('/api/funds/1/kpi-observations/9/review')
+        .set('If-Match', 'W/"denied"')
+        .send({ reviewStatus: 'accepted' }),
+    ]);
+
+    expect(responses.map((response) => response.status)).toEqual([403, 403, 403]);
+    for (const response of responses) {
+      expect(response.body).toMatchObject({
+        error: 'Forbidden',
+        code: 'TEAM_WRITE_REQUIRED',
+      });
+    }
+    expect(serviceState.createKpiObservation).not.toHaveBeenCalled();
+    expect(serviceState.loadKpiObservation).not.toHaveBeenCalled();
+    expect(serviceState.reviewKpiObservation).not.toHaveBeenCalled();
   });
 });

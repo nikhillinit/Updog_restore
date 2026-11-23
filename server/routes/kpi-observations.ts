@@ -32,7 +32,7 @@ import {
   type KpiObservationV1,
 } from '@shared/contracts/kpi/kpi-observation-v1.contract';
 
-import { enforceProvidedFundScope } from '../lib/auth/provided-fund-scope';
+import { enforceProvidedFundScope, enforceTeamWriteRole } from '../lib/auth/provided-fund-scope';
 import { parseETag, setETagHeaders, weakETag } from '../lib/http-preconditions';
 import { IdempotentCommandError } from '../lib/idempotent-command';
 import { parseInternalEconomicsIdempotencyKey } from '../lib/internal-economics-idempotency-key';
@@ -213,6 +213,7 @@ router.post(
     const fundId = fundIdOrNull(req, res);
     if (fundId === null) return undefined;
     if (!(await enforceProvidedFundScope(req, res, fundId, { forWrite: true }))) return undefined;
+    if (!enforceTeamWriteRole(req, res)) return undefined;
 
     const idempotencyKey = idempotencyKeyOrNull(req, res);
     if (idempotencyKey === null) return undefined;
@@ -258,6 +259,7 @@ router.post(
     const fundId = fundIdOrNull(req, res);
     if (fundId === null) return undefined;
     if (!(await enforceProvidedFundScope(req, res, fundId, { forWrite: true }))) return undefined;
+    if (!enforceTeamWriteRole(req, res)) return undefined;
 
     const idempotencyKey = idempotencyKeyOrNull(req, res);
     if (idempotencyKey === null) return undefined;
@@ -336,6 +338,7 @@ router.patch(
     const observationId = observationIdOrNull(req, res);
     if (observationId === null) return undefined;
     if (!(await enforceProvidedFundScope(req, res, fundId, { forWrite: true }))) return undefined;
+    if (!enforceTeamWriteRole(req, res)) return undefined;
 
     const ifMatch = firstString(req.headers['if-match']);
     if (ifMatch === undefined) {
