@@ -33,7 +33,14 @@ const steps = [
 
 describe('ModernWizardProgress', () => {
   it('renders the compact wizard header without step descriptor copy', () => {
-    render(<ModernWizardProgress steps={steps} currentStepId="distributions" />);
+    render(
+      <ModernWizardProgress
+        steps={steps}
+        currentStepId="distributions"
+        visitedSteps={new Set([1, 2, 5])}
+        enableNavigation
+      />
+    );
 
     expect(screen.getByRole('heading', { name: 'Fund Construction Wizard' })).toBeInTheDocument();
     expect(screen.getByText('PRESS ON VENTURES')).toBeInTheDocument();

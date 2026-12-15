@@ -20,7 +20,6 @@ import { classifyWorkflowError } from '@/services/fund-workflow';
 import { useFlag } from '@/hooks/useUnifiedFlag';
 import { ModernStepContainer } from '@/components/wizard/ModernStepContainer';
 import { NumericInput } from '@/components/ui/NumericInput';
-import { WizardCard } from '@/components/wizard/WizardCard';
 
 type BootstrapStage = 'idle' | 'creating' | 'saving';
 const BLOCKED_DRAFT_SYNC_STATUSES = new Set(['uncertain', 'stale', 'hydrating', 'error']);
@@ -63,6 +62,7 @@ export default function FundBasicsStep() {
   const { currentFund, setCurrentFund } = useFundContext();
   const [bootstrapStage, setBootstrapStage] = React.useState<BootstrapStage>('idle');
   const [bootstrapError, setBootstrapError] = React.useState<string | null>(null);
+  const basicsRef = React.useRef<HTMLDivElement>(null);
   const [showRequiredErrors, setShowRequiredErrors] = React.useState(false);
 
   // Initialize with sensible defaults (10 year term, 5 year investment period)
@@ -142,6 +142,10 @@ export default function FundBasicsStep() {
 
     setShowRequiredErrors(true);
     if (requiredBasicsMissing && fundStore.getState().pendingCommand?.operation !== 'create') {
+      // Focus after React has committed the inline errors, including on repeat attempts.
+      requestAnimationFrame(() => {
+        basicsRef.current?.querySelector<HTMLInputElement>('input[aria-invalid="true"]')?.focus();
+      });
       return;
     }
 
@@ -295,105 +299,117 @@ export default function FundBasicsStep() {
       <div className="space-y-8">
         {/* Fund Structure Section */}
         <div className="space-y-6">
-          <div className="space-y-3">
-            <Label
-              htmlFor="fund-name"
-              className="text-sm font-poppins font-medium text-pov-charcoal"
-            >
-              Fund Name *
-            </Label>
-            <Input
-              id="fund-name"
-              value={fundName || ''}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                handleInputChange('fundName', e.target.value)
+          <div ref={basicsRef} className="grid gap-5 sm:grid-cols-2 sm:gap-6">
+            <div className="space-y-2">
+              <Label
+                htmlFor="fund-name"
+                className="block text-sm font-poppins font-medium text-pov-charcoal"
+              >
+                Fund Name *
+              </Label>
+              <Input
+                id="fund-name"
+                value={fundName || ''}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                  handleInputChange('fundName', e.target.value)
+                }
+                placeholder="Enter your fund name"
+                data-testid="fund-name"
+                required
+                aria-required="true"
+                aria-invalid={showRequiredErrors && fundNameMissing}
+                aria-describedby={
+                  showRequiredErrors && fundNameMissing ? 'fund-name-error' : undefined
+                }
+                className="h-11 text-base font-poppins border-presson-borderSubtle aria-[invalid=true]:border-presson-negative focus:border-presson-accent focus-visible:ring-presson-accent"
+              />
+              {showRequiredErrors && fundNameMissing && (
+                <p id="fund-name-error" className="text-xs text-presson-negative">
+                  Enter a fund name.
+                </p>
+              )}
+            </div>
+
+            <NumericInput
+              label="Capital Committed ($M)"
+              value={fundSize == null ? undefined : fundSize / 1_000_000}
+              onChange={(value: number | undefined) =>
+                handleInputChange(
+                  'fundSize',
+                  value == null ? undefined : Math.round(value * 1_000_000)
+                )
               }
-              placeholder="Enter your fund name"
-              data-testid="fund-name"
+              mode="number"
+              min={0}
+              step={0.1}
+              help="Total capital committed by LPs"
               required
-              aria-required="true"
-              aria-invalid={showRequiredErrors && fundNameMissing}
-              aria-describedby={
-                showRequiredErrors && fundNameMissing ? 'fund-basics-required-error' : undefined
-              }
-              className="h-12 text-base font-poppins border-beige-200 focus:border-pov-charcoal focus:ring-charcoal/40"
+              {...(showRequiredErrors && fundSizeMissing
+                ? { error: 'Capital committed must be greater than zero' }
+                : {})}
             />
+
+            <div className="space-y-2">
+              <Label
+                htmlFor="establishment-date"
+                className="block text-sm font-poppins font-medium text-pov-charcoal"
+              >
+                Establishment Date
+              </Label>
+              <Input
+                id="establishment-date"
+                type="date"
+                value={establishmentDate ?? ''}
+                onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                  const value = event.target.value || undefined;
+                  handleInputChange('establishmentDate', value);
+                  handleInputChange('vintageYear', value ? Number(value.slice(0, 4)) : undefined);
+                }}
+                data-testid="establishment-date"
+                aria-describedby="establishment-date-help"
+                className="h-11 min-w-0 font-poppins border-presson-borderSubtle aria-[invalid=true]:border-presson-negative focus:border-presson-accent focus-visible:ring-presson-accent"
+              />
+              <p id="establishment-date-help" className="text-xs leading-5 text-presson-textMuted">
+                Sets the start of the fund’s monthly schedule.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label
+                htmlFor="model-inputs-as-of-date"
+                className="block text-sm font-poppins font-medium text-pov-charcoal"
+              >
+                Model Inputs As-Of Date *
+              </Label>
+              <Input
+                id="model-inputs-as-of-date"
+                type="date"
+                value={modelInputsAsOfDate ?? ''}
+                onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
+                  handleInputChange('modelInputsAsOfDate', event.target.value || undefined)
+                }
+                data-testid="model-inputs-as-of-date"
+                required
+                aria-required="true"
+                aria-invalid={showRequiredErrors && modelInputsAsOfDateMissing}
+                aria-describedby={
+                  showRequiredErrors && modelInputsAsOfDateMissing
+                    ? 'model-date-error'
+                    : 'model-date-help'
+                }
+                className="h-11 min-w-0 font-poppins border-presson-borderSubtle aria-[invalid=true]:border-presson-negative focus:border-presson-accent focus-visible:ring-presson-accent"
+              />
+              {showRequiredErrors && modelInputsAsOfDateMissing && (
+                <p id="model-date-error" className="text-xs text-presson-negative">
+                  Enter the date your inputs were current.
+                </p>
+              )}
+              <p id="model-date-help" className="text-xs leading-5 text-presson-textMuted">
+                Confirm when your inputs and assumptions were current. This date does not affect
+                valuations or calculations.
+              </p>
+            </div>
           </div>
-
-          <NumericInput
-            label="Capital Committed ($M)"
-            value={fundSize == null ? undefined : fundSize / 1_000_000}
-            onChange={(value: number | undefined) =>
-              handleInputChange(
-                'fundSize',
-                value == null ? undefined : Math.round(value * 1_000_000)
-              )
-            }
-            mode="number"
-            min={0}
-            step={0.1}
-            help="Total capital committed by LPs"
-            required
-            {...(showRequiredErrors && fundSizeMissing
-              ? { error: 'Capital committed must be greater than zero' }
-              : {})}
-          />
-
-          <div className="space-y-3">
-            <Label
-              htmlFor="establishment-date"
-              className="text-sm font-poppins font-medium text-pov-charcoal"
-            >
-              Establishment Date
-            </Label>
-            <Input
-              id="establishment-date"
-              type="date"
-              value={establishmentDate ?? ''}
-              onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                const value = event.target.value || undefined;
-                handleInputChange('establishmentDate', value);
-                handleInputChange('vintageYear', value ? Number(value.slice(0, 4)) : undefined);
-              }}
-              data-testid="establishment-date"
-              className="h-12 max-w-sm font-poppins border-beige-200 focus:border-pov-charcoal focus:ring-charcoal/40"
-            />
-            <p className="text-sm text-presson-textMuted">
-              Calendar anchor for fund timing and modeled monthly schedules.
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            <Label
-              htmlFor="model-inputs-as-of-date"
-              className="text-sm font-poppins font-medium text-pov-charcoal"
-            >
-              Model Inputs As-Of Date *
-            </Label>
-            <Input
-              id="model-inputs-as-of-date"
-              type="date"
-              value={modelInputsAsOfDate ?? ''}
-              onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
-                handleInputChange('modelInputsAsOfDate', event.target.value || undefined)
-              }
-              data-testid="model-inputs-as-of-date"
-              required
-              aria-required="true"
-              aria-invalid={showRequiredErrors && modelInputsAsOfDateMissing}
-              aria-describedby={
-                showRequiredErrors && modelInputsAsOfDateMissing
-                  ? 'fund-basics-required-error'
-                  : undefined
-              }
-              className="h-12 max-w-sm font-poppins border-beige-200 focus:border-pov-charcoal focus:ring-charcoal/40"
-            />
-            <p className="text-sm text-presson-textMuted">
-              The owner-asserted date through which these model inputs and assumptions are intended
-              current. This is provenance, not a valuation or calculation date.
-            </p>
-          </div>
-
           <div className="flex items-center space-x-3 pt-6 border-t border-beige-200">
             <Switch
               id="evergreen"
@@ -403,7 +419,7 @@ export default function FundBasicsStep() {
             />
             <Label
               htmlFor="evergreen"
-              className="cursor-pointer text-sm font-poppins font-medium text-pov-charcoal"
+              className="cursor-pointer block text-sm font-poppins font-medium text-pov-charcoal"
             >
               Evergreen Fund Structure
             </Label>
@@ -411,10 +427,10 @@ export default function FundBasicsStep() {
 
           {!isEvergreen && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <Label
                   htmlFor="fund-life"
-                  className="text-sm font-poppins font-medium text-pov-charcoal"
+                  className="block text-sm font-poppins font-medium text-pov-charcoal"
                 >
                   Fund Life (years)
                 </Label>
@@ -429,14 +445,14 @@ export default function FundBasicsStep() {
                   }
                   placeholder="e.g., 10"
                   data-testid="fund-life"
-                  className="h-12 font-poppins border-beige-200 focus:border-pov-charcoal focus:ring-charcoal/40"
+                  className="h-11 font-poppins border-presson-borderSubtle aria-[invalid=true]:border-presson-negative focus:border-presson-accent focus-visible:ring-presson-accent"
                 />
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <Label
                   htmlFor="investment-period"
-                  className="text-sm font-poppins font-medium text-pov-charcoal"
+                  className="block text-sm font-poppins font-medium text-pov-charcoal"
                 >
                   Investment Period (years)
                 </Label>
@@ -451,7 +467,7 @@ export default function FundBasicsStep() {
                   }
                   placeholder="e.g., 3"
                   data-testid="investment-period"
-                  className="h-12 font-poppins border-beige-200 focus:border-pov-charcoal focus:ring-charcoal/40"
+                  className="h-11 font-poppins border-presson-borderSubtle aria-[invalid=true]:border-presson-negative focus:border-presson-accent focus-visible:ring-presson-accent"
                 />
               </div>
             </div>
@@ -459,7 +475,13 @@ export default function FundBasicsStep() {
         </div>
 
         {/* Economics Section */}
-        <WizardCard title="Economics" description="Management fee and carry structure">
+        <section
+          aria-labelledby="economics-title"
+          className="space-y-5 border-t border-presson-borderSubtle pt-6"
+        >
+          <h3 id="economics-title" className="font-inter text-lg font-semibold">
+            Economics
+          </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <NumericInput
               label="Management Fee"
@@ -511,7 +533,7 @@ export default function FundBasicsStep() {
               <div className="space-y-1">
                 <Label
                   htmlFor="management-fee-exempts-gp"
-                  className="cursor-pointer text-sm font-poppins font-medium text-pov-charcoal"
+                  className="cursor-pointer block text-sm font-poppins font-medium text-pov-charcoal"
                 >
                   Exclude GP commitment from management fee basis
                 </Label>
@@ -535,10 +557,10 @@ export default function FundBasicsStep() {
               help="Percentage of GP commitment satisfied through non-cash fee offsets"
             />
           </div>
-        </WizardCard>
+        </section>
 
         {/* Navigation */}
-        <div className="space-y-3 pt-8 border-t border-beige-200 mt-8">
+        <div className="space-y-2 pt-8 border-t border-beige-200 mt-8">
           {showRequiredErrors && requiredBasicsMissing && (
             <p
               id="fund-basics-required-error"
@@ -561,7 +583,7 @@ export default function FundBasicsStep() {
                 void handleNext();
               }}
               disabled={isBootstrapping || BLOCKED_DRAFT_SYNC_STATUSES.has(draftSyncStatus)}
-              className="flex items-center gap-2 bg-pov-charcoal hover:bg-charcoal-700 text-pov-white px-8 py-3 h-auto font-poppins font-medium transition-all duration-200"
+              className="flex w-full sm:w-auto items-center gap-2 bg-pov-charcoal hover:bg-charcoal-700 text-pov-white px-8 py-3 h-auto font-poppins font-medium transition-all duration-200"
             >
               {bootstrapStage === 'creating'
                 ? 'Creating Draft...'

@@ -1,161 +1,102 @@
-/**
- * Wizard Step Guard Hook
- *
- * Prevents users from bypassing wizard steps via URL manipulation.
- * Tracks visited steps in sessionStorage and redirects if sequence is violated.
- *
- * @example
- * const { canAccessStep, markStepVisited, highestVisitedStep } = useWizardStepGuard();
- *
- * // Check if user can access current step
- * if (!canAccessStep(currentStep)) {
- *   navigate(`/fund-setup?step=${highestVisitedStep + 1}`);
- * }
- */
-
 import { useCallback, useMemo, useState } from 'react';
 import { useLocation } from 'wouter';
+import { VALID_STEPS } from '@/pages/fund-setup-utils';
 
 const STORAGE_KEY = 'wizard-visited-steps';
-const MAX_STEP = 7;
+const MAX_STEP = VALID_STEPS.length;
 
-/**
- * Get visited steps from sessionStorage
- */
-function getVisitedSteps(): Set<number> {
+interface Progress {
+  sessionId: string;
+  highestVisitedStep: number;
+}
+
+// The tab can switch funds or actors. Never inherit another workspace's shortcuts.
+function readProgress(sessionId: string): Progress {
   try {
     const stored = sessionStorage.getItem(STORAGE_KEY);
-    if (!stored) return new Set([1]); // Step 1 is always accessible
-    const parsed = JSON.parse(stored) as number[];
-    return new Set([1, ...parsed]); // Always include step 1
+    if (stored) {
+      const progress = JSON.parse(stored) as Progress;
+      if (
+        progress?.sessionId === sessionId &&
+        Number.isInteger(progress.highestVisitedStep) &&
+        progress.highestVisitedStep >= 1 &&
+        progress.highestVisitedStep <= MAX_STEP
+      ) {
+        return progress;
+      }
+    }
   } catch {
-    return new Set([1]);
+    // Storage may be unavailable. Keep in-memory navigation working.
   }
+  return { sessionId, highestVisitedStep: 1 };
 }
 
-/**
- * Save visited steps to sessionStorage
- */
-function saveVisitedSteps(steps: Set<number>): void {
-  try {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify([...steps]));
-  } catch {
-    // Silently fail if sessionStorage is unavailable
-  }
-}
-
-function getHighestVisitedStep(steps: Set<number>): number {
-  return Math.max(...steps);
-}
-
-function canAccessStepFromVisited(steps: Set<number>, stepNumber: number): boolean {
-  if (stepNumber < 1 || stepNumber > MAX_STEP) return false;
-  if (stepNumber === 1) return true;
-  if (steps.has(stepNumber)) return true;
-  return stepNumber === getHighestVisitedStep(steps) + 1;
-}
-
-/**
- * Reset wizard progress (call when starting fresh)
- */
 export function resetWizardProgress(): void {
   try {
     sessionStorage.removeItem(STORAGE_KEY);
   } catch {
-    // Silently fail
+    // Storage may be unavailable.
   }
 }
 
 export interface WizardStepGuardResult {
-  /** Check if user can access a specific step */
   canAccessStep: (stepNumber: number) => boolean;
-  /** Mark a step as visited (called when legitimately reaching a step) */
   markStepVisited: (stepNumber: number) => void;
-  /** The highest step number the user has legitimately visited */
   highestVisitedStep: number;
-  /** Get the appropriate redirect URL if current step is invalid */
   getRedirectUrl: (requestedStep: number) => string | null;
-  /** All visited steps */
-  visitedSteps: Set<number>;
-  /** Reset progress to step 1 */
+  visitedSteps: ReadonlySet<number>;
   resetProgress: () => void;
 }
 
-/**
- * Hook to enforce wizard step sequence
- *
- * Rules:
- * - Step 1 is always accessible
- * - User can access any previously visited step (going back is allowed)
- * - User can access the next step after their highest visited step
- * - User cannot skip ahead more than one step
- */
-export function useWizardStepGuard(): WizardStepGuardResult {
+/** The next sequential route is reachable, but shortcuts are for revisiting steps only. */
+export function useWizardStepGuard({
+  sessionId,
+  hasDraft,
+  resumeReview = false,
+}: {
+  sessionId: string;
+  hasDraft: boolean;
+  resumeReview?: boolean;
+}): WizardStepGuardResult {
   const [, setLocation] = useLocation();
+  const [progress, setProgress] = useState(() => readProgress(sessionId));
+  if (progress.sessionId !== sessionId) {
+    setProgress(readProgress(sessionId));
+  }
 
-  // Get current visited steps
-  const [visitedSteps, setVisitedSteps] = useState(() => getVisitedSteps());
-
-  // Calculate highest visited step
-  const highestVisitedStep = useMemo(() => {
-    return getHighestVisitedStep(visitedSteps);
-  }, [visitedSteps]);
-
-  /**
-   * Check if a step can be accessed
-   * - Previously visited steps: YES (allow going back)
-   * - Next sequential step: YES (allow progression)
-   * - Skip ahead: NO
-   */
+  // A verified draft opened by "Review and publish" can revisit all its inputs.
+  const highestVisitedStep = resumeReview ? MAX_STEP : progress.highestVisitedStep;
+  const visitedSteps = useMemo(
+    () => new Set(Array.from({ length: highestVisitedStep }, (_, index) => index + 1)),
+    [highestVisitedStep]
+  );
+  const nextStep = hasDraft ? Math.min(highestVisitedStep + 1, MAX_STEP) : 1;
   const canAccessStep = useCallback(
-    (stepNumber: number): boolean => {
-      return canAccessStepFromVisited(visitedSteps, stepNumber);
-    },
-    [visitedSteps]
+    (step: number) => Number.isInteger(step) && step >= 1 && step <= nextStep,
+    [nextStep]
   );
-
-  /**
-   * Mark a step as visited
-   * Only marks if the step is legitimately accessible
-   */
-  const markStepVisited = useCallback((stepNumber: number): void => {
-    if (stepNumber < 1 || stepNumber > MAX_STEP) return;
-
-    setVisitedSteps((current) => {
-      // Only mark if step is actually accessible (prevents marking skipped steps)
-      if (!canAccessStepFromVisited(current, stepNumber)) return current;
-      if (current.has(stepNumber)) return current;
-
-      const updated = new Set(current);
-      updated.add(stepNumber);
-      saveVisitedSteps(updated);
-      return updated;
-    });
-  }, []);
-
-  /**
-   * Get redirect URL if step is invalid
-   * Returns null if step is valid
-   */
+  const markStepVisited = useCallback(
+    (step: number) => {
+      if (!canAccessStep(step) || step <= progress.highestVisitedStep) return;
+      const updated = { sessionId, highestVisitedStep: step };
+      setProgress(updated);
+      try {
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      } catch {
+        // The in-memory state still tracks this workspace.
+      }
+    },
+    [canAccessStep, progress.highestVisitedStep, sessionId]
+  );
   const getRedirectUrl = useCallback(
-    (requestedStep: number): string | null => {
-      if (canAccessStep(requestedStep)) return null;
-
-      // Redirect to the highest accessible step (next after highest visited)
-      const redirectStep = Math.min(highestVisitedStep + 1, MAX_STEP);
-      return `/fund-setup?step=${redirectStep}`;
-    },
-    [canAccessStep, highestVisitedStep]
+    (step: number) => (canAccessStep(step) ? null : `/fund-setup?step=${nextStep}`),
+    [canAccessStep, nextStep]
   );
-
-  /**
-   * Reset wizard progress
-   */
-  const resetProgress = useCallback((): void => {
+  const resetProgress = useCallback(() => {
     resetWizardProgress();
-    setVisitedSteps(new Set([1]));
+    setProgress({ sessionId, highestVisitedStep: 1 });
     setLocation('/fund-setup?step=1');
-  }, [setLocation]);
+  }, [sessionId, setLocation]);
 
   return {
     canAccessStep,

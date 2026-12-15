@@ -34,10 +34,14 @@ async function loadNavigationModules() {
   };
 }
 
-function hoverSidebar(container: HTMLElement) {
+function expandSidebar(container: HTMLElement) {
   const aside = container.querySelector('aside');
   expect(aside).not.toBeNull();
   fireEvent.mouseEnter(aside as HTMLElement);
+  const toggle = screen.getByRole('button', { name: 'Expand sidebar' });
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute('aria-expanded', 'true');
 }
 
 describe('sidebar results navigation', () => {
@@ -50,7 +54,7 @@ describe('sidebar results navigation', () => {
       },
       needsSetup: false,
     };
-    vi.unmock('@/contexts/FundContext');
+    vi.doUnmock('@/contexts/FundContext');
     vi.resetModules();
   });
 
@@ -129,7 +133,7 @@ describe('sidebar results navigation', () => {
       </Wrapper>
     );
 
-    hoverSidebar(container);
+    expandSidebar(container);
 
     const link = screen.getByRole('link', { name: /variance tracking/i });
     expect(link.getAttribute('href')).toBe('/variance-tracking');
@@ -145,7 +149,7 @@ describe('sidebar results navigation', () => {
       </Wrapper>
     );
 
-    hoverSidebar(container);
+    expandSidebar(container);
 
     const link = screen.getByRole('link', { name: /model results/i });
     expect(link.getAttribute('href')).toBe('/fund-model-results/7');
@@ -160,7 +164,7 @@ describe('sidebar results navigation', () => {
       </Wrapper>
     );
 
-    hoverSidebar(container);
+    expandSidebar(container);
 
     const link = screen.getByRole('link', { name: /forecasting/i });
     expect(link.getAttribute('href')).toBe('/forecasting?fundId=7');
@@ -207,7 +211,7 @@ describe('sidebar results navigation', () => {
       </Wrapper>
     );
 
-    hoverSidebar(container);
+    expandSidebar(container);
 
     const context = {
       location: '/dashboard',
@@ -233,7 +237,7 @@ describe('sidebar results navigation', () => {
       </Wrapper>
     );
 
-    hoverSidebar(container);
+    expandSidebar(container);
 
     expect(screen.getByRole('link', { name: /performance/i })).toHaveAttribute(
       'aria-current',
@@ -259,7 +263,7 @@ describe('sidebar results navigation', () => {
       </Wrapper>
     );
 
-    hoverSidebar(container);
+    expandSidebar(container);
 
     // The Workspace stays reachable so an empty account can create its first fund.
     expect(screen.getByRole('link', { name: /dashboard/i })).toBeInTheDocument();
@@ -282,7 +286,7 @@ describe('sidebar results navigation', () => {
       </Wrapper>
     );
 
-    hoverSidebar(container);
+    expandSidebar(container);
     expect(screen.getByRole('link', { name: /help/i })).toHaveAttribute('href', '/help');
     expect(screen.getByRole('button', { name: /portfolio/i })).toBeDisabled();
     unmount();
@@ -295,6 +299,11 @@ describe('sidebar results navigation', () => {
 
     expect(screen.getByRole('link', { name: 'Help' })).toHaveAttribute('href', '/help');
     expect(screen.queryByRole('link', { name: 'Portfolio' })).not.toBeInTheDocument();
+    const reason = 'Complete fund setup to unlock the other sections.';
+    expect(screen.getByText(reason)).toBeVisible();
+    const portfolio = screen.getByRole('button', { name: 'Portfolio' });
+    expect(portfolio).toBeDisabled();
+    expect(portfolio).toHaveAccessibleDescription(reason);
   });
 
   it('does not render legacy chart-category controls in the navigation rail', async () => {
@@ -306,7 +315,7 @@ describe('sidebar results navigation', () => {
       </Wrapper>
     );
 
-    hoverSidebar(container);
+    expandSidebar(container);
 
     expect(screen.queryByRole('button', { name: /chart types/i })).not.toBeInTheDocument();
     expect(screen.queryByText('Basic Charts')).not.toBeInTheDocument();
@@ -342,6 +351,9 @@ describe('sidebar results navigation', () => {
       );
     }
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.queryByText(/complete fund setup/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('link', { name: 'Portfolio' }));
+    expect(onNavigate).toHaveBeenCalledOnce();
   });
 
   it('keeps the results navigation active and linkable on a deep-linked results route before currentFund hydrates', async () => {
@@ -359,7 +371,7 @@ describe('sidebar results navigation', () => {
       </Wrapper>
     );
 
-    hoverSidebar(container);
+    expandSidebar(container);
 
     const link = screen.getByRole('link', { name: /model results/i });
     expect(link.getAttribute('href')).toBe('/fund-model-results/42');
@@ -380,7 +392,7 @@ describe('sidebar results navigation', () => {
       </Wrapper>
     );
 
-    hoverSidebar(container);
+    expandSidebar(container);
 
     const link = screen.getByRole('link', { name: /model results/i });
     expect(link.getAttribute('href')).toBe('/model-results');
@@ -400,7 +412,7 @@ describe('sidebar results navigation', () => {
       </Wrapper>
     );
 
-    hoverSidebar(container);
+    expandSidebar(container);
 
     const link = screen.getByRole('link', { name: /forecasting/i });
     expect(link.getAttribute('href')).toBe('/forecasting');

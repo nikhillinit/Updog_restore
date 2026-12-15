@@ -209,17 +209,96 @@ test.describe('Fund Setup Workflow', () => {
     });
   });
 
-  test('should render the current wizard responsively', async () => {
+  test('requires a first save and focuses missing inputs before proceeding', async ({ page }) => {
     await fundSetupPage.gotoFundSetup(1);
     await fundSetupPage.verifyWizardLoaded();
+    await expect(page.getByRole('button', { name: /^Step 2:/ })).toBeDisabled();
+    await expect(page.getByRole('button', { name: /^Step 7:/ })).toBeDisabled();
+    await fundSetupPage.nextButton.click();
+    await expect(fundSetupPage.fundNameInput).toBeFocused();
+    await fundSetupPage.fundNameInput.fill('Test Fund');
+    await fundSetupPage.nextButton.click();
+    await expect(fundSetupPage.capitalCommittedInput).toBeFocused();
+    await fundSetupPage.capitalCommittedInput.fill('75');
+    await fundSetupPage.nextButton.click();
+    await expect(fundSetupPage.modelInputsAsOfDateInput).toBeFocused();
+    expect(apiRequests.create).toHaveLength(0);
+  });
 
-    await fundSetupPage.page.setViewportSize({ width: 1200, height: 800 });
-    await expect(fundSetupPage.wizardContainer).toBeVisible();
+  test('opens the requested draft for review and returns to it after checking inputs', async ({
+    page,
+  }) => {
+    await fundSetupPage.gotoFundSetup(1);
+    await fundSetupPage.completeStepOneAndWaitForDraft({
+      name: 'Persisted Draft Fund',
+      fundSize: '75',
+    });
+    await expect(page.getByRole('button', { name: /^Step 3:/ })).toBeDisabled();
+    // The workspace Review and publish link can open a saved draft before step 7 was visited.
+    await page.goto(`/fund-setup?step=7&fundId=${DRAFT_FUND_ID}`);
+    await expect(page.getByTestId('draft-sync-status')).toContainText('Latest draft saved');
+    await fundSetupPage.verifyReviewData({ name: 'Persisted Draft Fund' });
+    await page.getByRole('button', { name: /^Step 1:/ }).click();
+    await expect(fundSetupPage.fundNameInput).toHaveValue('Persisted Draft Fund');
+    await page.getByRole('button', { name: /^Step 7:/ }).click();
+    await fundSetupPage.verifyReviewData({ name: 'Persisted Draft Fund' });
+    expect(apiRequests.create).toHaveLength(1);
+    expect(apiRequests.finalize).toHaveLength(0);
+  });
 
-    await fundSetupPage.page.setViewportSize({ width: 768, height: 1024 });
-    await expect(fundSetupPage.wizardContainer).toBeVisible();
+  test('restores edited graduation rates after reloading a saved draft', async ({ page }) => {
+    await fundSetupPage.gotoFundSetup(1);
+    await fundSetupPage.completeStepOneAndWaitForDraft({ name: 'Rounds Fund', fundSize: '75' });
+    const seed = page.getByRole('spinbutton', { name: 'Seed graduation rate', exact: true });
+    await seed.fill('47');
+    await seed.blur();
+    await expect
+      .poll(() => apiRequests.drafts.at(-1)?.body)
+      .toMatchObject({
+        stages: expect.arrayContaining([expect.objectContaining({ name: 'Seed', graduate: 47 })]),
+      });
+    await expect(page.getByTestId('draft-sync-status')).toContainText('Latest draft saved');
+    await page.reload();
+    await expect(seed).toHaveValue('47');
+  });
 
-    await fundSetupPage.page.setViewportSize({ width: 375, height: 667 });
-    await expect(fundSetupPage.wizardContainer).toBeVisible();
+  test('moves focus to the next step and keeps the mobile round editor usable', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await fundSetupPage.gotoFundSetup(1);
+    await fundSetupPage.completeStepOneAndWaitForDraft({ name: 'Mobile Fund', fundSize: '75' });
+    await expect(page.getByRole('navigation', { name: 'Fund setup steps' })).toBeFocused();
+    await expect(
+      page.getByRole('heading', { name: 'Investment Rounds', exact: true })
+    ).toBeInViewport();
+    const stage = page.getByRole('group', { name: 'Pre-Seed investment round', exact: true });
+    await stage.getByRole('button', { name: /investment stage assumptions/ }).click();
+    await expect(
+      stage.getByRole('spinbutton', { name: 'Pre-Seed exit rate', exact: true })
+    ).toBeVisible();
+    for (const width of [320, 390, 1200]) {
+      await page.setViewportSize({ width, height: 844 });
+      await stage.scrollIntoViewIfNeeded();
+      await expect(stage.getByLabel('Pre-Seed valuation', { exact: true })).toBeInViewport({
+        ratio: 1,
+      });
+      await expect(stage.getByLabel('Pre-Seed duration in months')).toBeInViewport({ ratio: 1 });
+    }
+    await page.setViewportSize({ width: 320, height: 844 });
+    await fundSetupPage.nextButton.click();
+    await expect(fundSetupPage.stepContainer(3)).toBeVisible();
+  });
+
+  test('keeps all seven steps and the form within the viewport', async ({ page }) => {
+    await fundSetupPage.gotoFundSetup(1);
+    await fundSetupPage.verifyWizardLoaded();
+    for (const width of [1200, 768, 375, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      const wizard = fundSetupPage.wizardContainer;
+      await expect(wizard).toBeVisible();
+      await expect(page.getByRole('button', { name: /^Step 7:/ })).toBeInViewport({ ratio: 1 });
+      expect(await wizard.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+    }
   });
 });

@@ -23,13 +23,11 @@ export default {
         '3xl': '1.5rem',
         '4xl': '2rem',
         // Press On Ventures canonical border radius tokens
-        presson: {
-          xs: presson.radius.xs,
-          sm: presson.radius.sm,
-          md: presson.radius.md,
-          lg: presson.radius.lg,
-          xl: presson.radius.xl,
-        },
+        'presson-xs': presson.radius.xs,
+        'presson-sm': presson.radius.sm,
+        'presson-md': presson.radius.md,
+        'presson-lg': presson.radius.lg,
+        'presson-xl': presson.radius.xl,
       },
       colors: {
         // POV Brand Colors (Enhanced)

@@ -5,14 +5,14 @@
  * - Collapsed view shows core metrics (round size, valuation, grad rate, duration)
  * - Expanded view reveals advanced fields (ESOP, exit rate, failure rate)
  * - Framer Motion animations for smooth expand/collapse
- * - Pre/Post valuation toggle with sliding indicator
+ * - Pre/Post valuation toggle
  * - Field-level validation with inline errors
  * - Keyboard accessible
  */
 
-import React, { useState, useCallback } from 'react';
+import { useState, useCallback, useId } from 'react';
 import { ChevronDown, ChevronUp, HelpCircle, RotateCcw, Plus } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
@@ -44,6 +44,8 @@ export function StageAccordionRow({
   hasError = false,
   defaultExpanded = false,
 }: StageAccordionRowProps) {
+  const detailsId = useId();
+  const reduceMotion = useReducedMotion();
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const [errors, setErrors] = useState<Partial<Record<keyof StageData, string>>>({});
   const [touched, setTouched] = useState<Partial<Record<keyof StageData, boolean>>>({});
@@ -95,22 +97,14 @@ export function StageAccordionRow({
   const hasFieldError = (field: keyof StageData) => touched[field] && errors[field];
   const advancedFieldsCount = 3; // ESOP, Exit Rate, Failure Rate
 
-  const toggleExpand = () => setIsExpanded(!isExpanded);
-
-  const handleSummaryKeyDown = (e: React.KeyboardEvent) => {
-    if (e.target !== e.currentTarget) return;
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      toggleExpand();
-    }
-  };
-
   const failureRate = Math.max(0, 100 - stage.gradRate - stage.exitRate);
 
   return (
     <div
+      role="group"
+      aria-label={`${stage.name} investment round`}
       className={cn(
-        'border rounded-lg bg-pov-white transition-all duration-200',
+        'min-w-0 [container-type:inline-size] border rounded-lg bg-pov-white motion-safe:transition-shadow duration-200',
         isExpanded
           ? 'ring-2 ring-pov-charcoal border-pov-charcoal shadow-lg'
           : 'border-beige-200 hover:border-pov-charcoal/50 hover:shadow-md',
@@ -118,212 +112,186 @@ export function StageAccordionRow({
         'focus-within:ring-2 focus-within:ring-pov-charcoal focus-within:border-pov-charcoal'
       )}
     >
-      <div className="overflow-x-auto">
-        {/* Summary Row (Always Visible) */}
-        <div
-          className="grid min-w-[900px] grid-cols-12 gap-6 p-6 items-center cursor-pointer group"
-          onClick={toggleExpand}
-          role="button"
-          tabIndex={0}
+      <div className="grid grid-cols-2 items-end gap-3 p-3 [&_input]:min-w-0 [&_input]:[appearance:textfield] [&_input::-webkit-inner-spin-button]:appearance-none [@container(min-width:44rem)]:grid-cols-[1.6fr_1fr_1fr_1fr_1fr_1fr]">
+        <button
+          type="button"
+          className="group col-span-full flex items-center gap-2 self-center rounded-md min-h-11 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-presson-accent focus-visible:ring-offset-2 [@container(min-width:44rem)]:col-span-1"
+          onClick={() => setIsExpanded((open) => !open)}
           aria-expanded={isExpanded}
+          aria-controls={isExpanded ? detailsId : undefined}
           aria-label={`${stage.name} investment stage assumptions`}
-          onKeyDown={handleSummaryKeyDown}
         >
-          {/* Stage Name */}
-          <div className="col-span-3 flex items-center gap-4">
-            <div
+          <span
+            className={cn(
+              'p-2 rounded-lg motion-safe:transition-colors',
+              isExpanded
+                ? 'bg-pov-charcoal text-pov-white shadow-sm'
+                : 'bg-pov-gray text-charcoal-500 group-hover:bg-pov-gray'
+            )}
+          >
+            {isExpanded ? (
+              <ChevronUp aria-hidden="true" className="w-5 h-5" />
+            ) : (
+              <ChevronDown aria-hidden="true" className="w-5 h-5" />
+            )}
+          </span>
+          <span className="min-w-0 break-words">
+            <span className="font-semibold text-base text-pov-charcoal block font-poppins">
+              {stage.name}
+            </span>
+            {!isExpanded && (
+              <span className="text-xs text-presson-textMuted flex items-center gap-1 mt-0.5">
+                <Plus aria-hidden="true" className="w-3 h-3" />
+                {advancedFieldsCount} more fields
+              </span>
+            )}
+          </span>
+        </button>
+
+        {/* Round Size */}
+        <div className="min-w-0">
+          <label className="text-[11px] text-charcoal-500 uppercase tracking-wider font-semibold mb-2 block">
+            Round size
+          </label>
+          <div className="relative">
+            <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-charcoal-500 font-medium text-sm">
+              $
+            </span>
+            <Input
+              type="number"
+              step="0.1"
+              value={stage.roundSize}
+              onChange={(e) => handleNumberChange('roundSize', e.target.value)}
+              onBlur={() => handleBlur('roundSize')}
+              aria-label={`${stage.name} round size`}
               className={cn(
-                'p-2 rounded-lg transition-all',
-                isExpanded
-                  ? 'bg-pov-charcoal text-pov-white shadow-sm'
-                  : 'bg-pov-gray text-charcoal-500 group-hover:bg-pov-gray'
+                'h-11 pl-5 pr-6 font-poppins',
+                hasFieldError('roundSize') && 'border-error/50 focus:border-error'
               )}
-            >
-              {isExpanded ? (
-                <ChevronUp aria-hidden="true" className="w-5 h-5" />
-              ) : (
-                <ChevronDown aria-hidden="true" className="w-5 h-5" />
-              )}
-            </div>
-            <div>
-              <span className="font-semibold text-base text-pov-charcoal block font-poppins">
-                {stage.name}
-              </span>
-              {!isExpanded && (
-                <span className="text-xs text-charcoal-400 flex items-center gap-1 mt-0.5">
-                  <Plus aria-hidden="true" className="w-3 h-3" />
-                  {advancedFieldsCount} more fields
-                </span>
-              )}
-            </div>
+            />
+            <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-presson-textMuted text-xs font-medium">
+              M
+            </span>
           </div>
+        </div>
 
-          {/* Round Size */}
-          <div className="col-span-2" onClick={(e) => e.stopPropagation()}>
-            <label className="text-[11px] text-charcoal-500 uppercase tracking-wider font-semibold mb-2 block">
-              Round size
-            </label>
-            <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-charcoal-500 font-medium text-sm">
-                $
-              </span>
-              <Input
-                type="number"
-                step="0.1"
-                value={stage.roundSize}
-                onChange={(e) => handleNumberChange('roundSize', e.target.value)}
-                onBlur={() => handleBlur('roundSize')}
-                aria-label={`${stage.name} round size`}
+        {/* Valuation */}
+        <div className="min-w-0">
+          <label className="text-[11px] text-charcoal-500 uppercase tracking-wider font-semibold mb-2 block">
+            Valuation
+          </label>
+          <div className="relative">
+            <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-charcoal-500 font-medium text-sm">
+              $
+            </span>
+            <Input
+              type="number"
+              step="0.1"
+              value={stage.valuation}
+              onChange={(e) => handleNumberChange('valuation', e.target.value)}
+              onBlur={() => handleBlur('valuation')}
+              aria-label={`${stage.name} valuation`}
+              className={cn(
+                'h-11 pl-5 pr-6 font-poppins',
+                hasFieldError('valuation') && 'border-error/50 focus:border-error'
+              )}
+            />
+            <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-presson-textMuted text-xs font-medium">
+              M
+            </span>
+          </div>
+        </div>
+
+        {/* Valuation basis follows its input in the keyboard order. */}
+        <div className="col-span-full [@container(min-width:44rem)]:col-span-1">
+          <div className="text-[11px] text-charcoal-500 uppercase tracking-wider font-semibold mb-2">
+            <span className="[@container(min-width:44rem)]:hidden">Valuation </span>basis
+          </div>
+          <div
+            className="grid grid-cols-2 gap-1 rounded-lg border border-presson-borderSubtle bg-presson-surfaceSubtle p-1"
+            role="group"
+            aria-label={`${stage.name} valuation basis`}
+          >
+            {(['Pre', 'Post'] as const).map((basis) => (
+              <button
+                key={basis}
+                type="button"
                 className={cn(
-                  'h-10 pl-6 pr-8 font-poppins',
-                  hasFieldError('roundSize') && 'border-error/50 focus:border-error'
+                  'min-h-[34px] rounded-md text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-presson-accent',
+                  stage.valuationType === basis
+                    ? 'bg-presson-surface text-presson-text shadow-sm'
+                    : 'text-presson-textMuted hover:text-presson-text'
                 )}
-              />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-charcoal-400 text-xs font-medium">
-                M
-              </span>
-            </div>
-          </div>
-
-          {/* Valuation */}
-          <div className="col-span-3" onClick={(e) => e.stopPropagation()}>
-            <label className="text-[11px] text-charcoal-500 uppercase tracking-wider font-semibold mb-2 block">
-              Valuation
-            </label>
-            <div className="flex items-center gap-3">
-              <div className="relative flex-1">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-charcoal-500 font-medium text-sm">
-                  $
-                </span>
-                <Input
-                  type="number"
-                  step="0.1"
-                  value={stage.valuation}
-                  onChange={(e) => handleNumberChange('valuation', e.target.value)}
-                  onBlur={() => handleBlur('valuation')}
-                  aria-label={`${stage.name} valuation`}
-                  className={cn(
-                    'h-10 pl-6 pr-8 font-poppins',
-                    hasFieldError('valuation') && 'border-error/50 focus:border-error'
-                  )}
-                />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-charcoal-400 text-xs font-medium">
-                  M
-                </span>
-              </div>
-              {/* Pre/Post Toggle with sliding indicator */}
-              <div
-                className="relative flex bg-pov-gray rounded-lg p-1 border border-beige-200"
-                role="group"
-                aria-label={`${stage.name} valuation basis`}
+                onClick={() => onChange(stage.id, 'valuationType', basis)}
+                aria-pressed={stage.valuationType === basis}
               >
-                <motion.div
-                  className="absolute inset-y-1 w-[calc(50%-4px)] bg-pov-white rounded-md shadow-sm"
-                  initial={false}
-                  animate={{
-                    x: stage.valuationType === 'Pre' ? 0 : 'calc(100% + 8px)',
-                  }}
-                  transition={{
-                    type: 'spring',
-                    stiffness: 300,
-                    damping: 30,
-                  }}
-                />
-                <button
-                  type="button"
-                  className={cn(
-                    'relative z-10 px-3 py-1.5 text-xs font-semibold rounded transition-colors',
-                    stage.valuationType === 'Pre'
-                      ? 'text-pov-charcoal'
-                      : 'text-charcoal-500 hover:text-charcoal-700'
-                  )}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onChange(stage.id, 'valuationType', 'Pre');
-                  }}
-                  aria-pressed={stage.valuationType === 'Pre'}
-                >
-                  Pre
-                </button>
-                <button
-                  type="button"
-                  className={cn(
-                    'relative z-10 px-3 py-1.5 text-xs font-semibold rounded transition-colors',
-                    stage.valuationType === 'Post'
-                      ? 'text-pov-charcoal'
-                      : 'text-charcoal-500 hover:text-charcoal-700'
-                  )}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onChange(stage.id, 'valuationType', 'Post');
-                  }}
-                  aria-pressed={stage.valuationType === 'Post'}
-                >
-                  Post
-                </button>
-              </div>
-            </div>
+                {basis}
+              </button>
+            ))}
           </div>
-
-          {/* Graduation Rate */}
-          <div className="col-span-2" onClick={(e) => e.stopPropagation()}>
-            <label className="text-[11px] text-charcoal-500 uppercase tracking-wider font-semibold mb-2 flex items-center gap-1.5">
-              Grad rate
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <HelpCircle
-                      aria-hidden="true"
-                      className="w-3.5 h-3.5 text-charcoal-400 hover:text-charcoal-600 cursor-help"
-                    />
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>Percentage of companies that successfully raise the next round</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            </label>
-            <div className="relative">
-              <Input
-                type="number"
-                step="1"
-                value={stage.gradRate}
-                onChange={(e) => handleNumberChange('gradRate', e.target.value)}
-                onBlur={() => handleBlur('gradRate')}
-                aria-label={`${stage.name} graduation rate`}
-                className={cn(
-                  'h-10 pr-8 font-poppins',
-                  hasFieldError('gradRate') && 'border-error/50 focus:border-error'
-                )}
-              />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-charcoal-400 text-xs font-medium">
-                %
-              </span>
-            </div>
+        </div>
+        {/* Graduation Rate */}
+        <div className="min-w-0">
+          <label className="text-[11px] text-charcoal-500 uppercase tracking-wider font-semibold mb-2 flex items-center gap-1.5">
+            Grad rate
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger
+                  type="button"
+                  aria-label={`About ${stage.name} graduation rate`}
+                  className="rounded-sm focus-visible:ring-2 focus-visible:ring-presson-accent"
+                >
+                  <HelpCircle
+                    aria-hidden="true"
+                    className="w-3.5 h-3.5 text-presson-textMuted hover:text-charcoal-600 cursor-help"
+                  />
+                </TooltipTrigger>
+                <TooltipContent className="max-w-[min(16rem,calc(100vw-2rem))]">
+                  <p>Percentage of companies that successfully raise the next round</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </label>
+          <div className="relative">
+            <Input
+              type="number"
+              step="1"
+              value={stage.gradRate}
+              onChange={(e) => handleNumberChange('gradRate', e.target.value)}
+              onBlur={() => handleBlur('gradRate')}
+              aria-label={`${stage.name} graduation rate`}
+              className={cn(
+                'h-11 pr-8 font-poppins',
+                hasFieldError('gradRate') && 'border-error/50 focus:border-error'
+              )}
+            />
+            <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-presson-textMuted text-xs font-medium">
+              %
+            </span>
           </div>
+        </div>
 
-          {/* Duration */}
-          <div className="col-span-2" onClick={(e) => e.stopPropagation()}>
-            <label className="text-[11px] text-charcoal-500 uppercase tracking-wider font-semibold mb-2 block">
-              Duration
-            </label>
-            <div className="relative">
-              <Input
-                type="number"
-                step="1"
-                value={stage.monthsToNext}
-                onChange={(e) => handleNumberChange('monthsToNext', e.target.value)}
-                onBlur={() => handleBlur('monthsToNext')}
-                aria-label={`${stage.name} duration in months`}
-                className={cn(
-                  'h-10 pr-10 font-poppins',
-                  hasFieldError('monthsToNext') && 'border-error/50 focus:border-error'
-                )}
-              />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-charcoal-400 text-xs font-medium">
-                mo
-              </span>
-            </div>
+        {/* Duration */}
+        <div className="min-w-0">
+          <label className="text-[11px] text-charcoal-500 uppercase tracking-wider font-semibold mb-2 block">
+            Duration
+          </label>
+          <div className="relative">
+            <Input
+              type="number"
+              step="1"
+              value={stage.monthsToNext}
+              onChange={(e) => handleNumberChange('monthsToNext', e.target.value)}
+              onBlur={() => handleBlur('monthsToNext')}
+              aria-label={`${stage.name} duration in months`}
+              className={cn(
+                'h-11 pr-10 font-poppins',
+                hasFieldError('monthsToNext') && 'border-error/50 focus:border-error'
+              )}
+            />
+            <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-presson-textMuted text-xs font-medium">
+              mo
+            </span>
           </div>
         </div>
       </div>
@@ -332,25 +300,26 @@ export function StageAccordionRow({
       <AnimatePresence>
         {isExpanded && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
+            id={detailsId}
+            initial={reduceMotion ? false : { height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2, ease: 'easeInOut' }}
-            className="overflow-x-auto overflow-y-hidden border-t border-beige-200 bg-pov-gray/50"
+            transition={{ duration: reduceMotion ? 0 : 0.2, ease: 'easeInOut' }}
+            className="overflow-hidden border-t border-beige-200 bg-pov-gray/50"
           >
-            <div className="grid min-w-[900px] grid-cols-12 gap-6 p-6">
-              <div className="col-span-3">
+            <div className="grid items-end gap-3 p-3 [@container(min-width:40rem)]:grid-cols-[1fr_3fr]">
+              <div className="min-w-0">
                 <h4 className="text-sm font-semibold text-pov-charcoal mb-1 font-poppins">
                   Advanced assumptions
                 </h4>
-                <p className="text-xs text-charcoal-500 mb-4">
+                <p className="text-xs text-presson-textMuted">
                   Fine-tune exit and equity parameters
                 </p>
                 {onReset && (
                   <button
                     type="button"
                     onClick={() => onReset(stage.id)}
-                    className="text-xs text-charcoal-500 hover:text-pov-charcoal flex items-center gap-1.5 transition-colors focus:outline-none focus:ring-2 focus:ring-pov-charcoal focus:ring-offset-2 rounded px-2 py-1 -ml-2"
+                    className="text-xs text-charcoal-500 hover:text-pov-charcoal flex items-center gap-1.5 motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-pov-charcoal focus:ring-offset-2 rounded px-2 py-1 -ml-2"
                   >
                     <RotateCcw aria-hidden="true" className="w-3.5 h-3.5" />
                     Reset to defaults
@@ -358,20 +327,24 @@ export function StageAccordionRow({
                 )}
               </div>
 
-              <div className="col-span-9 grid grid-cols-3 gap-6">
+              <div className="grid grid-cols-2 items-end gap-3 [@container(min-width:25rem)]:grid-cols-3">
                 {/* ESOP Pool */}
                 <div>
                   <label className="text-xs font-medium text-charcoal-600 mb-2 flex items-center gap-1.5">
                     ESOP pool
                     <TooltipProvider>
                       <Tooltip>
-                        <TooltipTrigger asChild>
+                        <TooltipTrigger
+                          type="button"
+                          aria-label={`About ${stage.name} ESOP pool`}
+                          className="rounded-sm focus-visible:ring-2 focus-visible:ring-presson-accent"
+                        >
                           <HelpCircle
                             aria-hidden="true"
-                            className="w-3.5 h-3.5 text-charcoal-400 hover:text-charcoal-600 cursor-help"
+                            className="w-3.5 h-3.5 text-presson-textMuted hover:text-charcoal-600 cursor-help"
                           />
                         </TooltipTrigger>
-                        <TooltipContent>
+                        <TooltipContent className="max-w-[min(16rem,calc(100vw-2rem))]">
                           <p>Employee Stock Option Pool created at this round</p>
                         </TooltipContent>
                       </Tooltip>
@@ -386,11 +359,11 @@ export function StageAccordionRow({
                       onBlur={() => handleBlur('esop')}
                       aria-label={`${stage.name} ESOP pool`}
                       className={cn(
-                        'h-10 pr-8 font-poppins',
+                        'h-11 pr-8 font-poppins',
                         hasFieldError('esop') && 'border-error/50 focus:border-error'
                       )}
                     />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-charcoal-400 text-xs font-medium">
+                    <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-presson-textMuted text-xs font-medium">
                       %
                     </span>
                   </div>
@@ -402,13 +375,17 @@ export function StageAccordionRow({
                     Exit rate
                     <TooltipProvider>
                       <Tooltip>
-                        <TooltipTrigger asChild>
+                        <TooltipTrigger
+                          type="button"
+                          aria-label={`About ${stage.name} exit rate`}
+                          className="rounded-sm focus-visible:ring-2 focus-visible:ring-presson-accent"
+                        >
                           <HelpCircle
                             aria-hidden="true"
-                            className="w-3.5 h-3.5 text-charcoal-400 hover:text-charcoal-600 cursor-help"
+                            className="w-3.5 h-3.5 text-presson-textMuted hover:text-charcoal-600 cursor-help"
                           />
                         </TooltipTrigger>
-                        <TooltipContent>
+                        <TooltipContent className="max-w-[min(16rem,calc(100vw-2rem))]">
                           <p>Percentage of companies that exit at this stage</p>
                         </TooltipContent>
                       </Tooltip>
@@ -423,35 +400,39 @@ export function StageAccordionRow({
                       onBlur={() => handleBlur('exitRate')}
                       aria-label={`${stage.name} exit rate`}
                       className={cn(
-                        'h-10 pr-8 font-poppins',
+                        'h-11 pr-8 font-poppins',
                         hasFieldError('exitRate') && 'border-error/50 focus:border-error'
                       )}
                     />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-charcoal-400 text-xs font-medium">
+                    <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-presson-textMuted text-xs font-medium">
                       %
                     </span>
                   </div>
                 </div>
 
                 {/* Failure Rate (Computed) */}
-                <div>
+                <div className="col-span-full [@container(min-width:25rem)]:col-span-1">
                   <label className="text-xs font-medium text-charcoal-600 mb-2 flex items-center gap-1.5">
                     Failure rate
                     <TooltipProvider>
                       <Tooltip>
-                        <TooltipTrigger asChild>
+                        <TooltipTrigger
+                          type="button"
+                          aria-label={`About ${stage.name} failure rate`}
+                          className="rounded-sm focus-visible:ring-2 focus-visible:ring-presson-accent"
+                        >
                           <HelpCircle
                             aria-hidden="true"
-                            className="w-3.5 h-3.5 text-charcoal-400 hover:text-charcoal-600 cursor-help"
+                            className="w-3.5 h-3.5 text-presson-textMuted hover:text-charcoal-600 cursor-help"
                           />
                         </TooltipTrigger>
-                        <TooltipContent>
+                        <TooltipContent className="max-w-[min(16rem,calc(100vw-2rem))]">
                           <p>Implied failure rate (100% - graduation - exit)</p>
                         </TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
                   </label>
-                  <div className="h-10 flex items-center px-3 text-sm font-semibold text-charcoal-700 bg-pov-gray rounded-md border border-beige-200 font-poppins">
+                  <div className="h-11 flex items-center px-3 text-sm font-semibold text-charcoal-700 bg-pov-gray rounded-md border border-beige-200 font-poppins">
                     {failureRate.toFixed(1)}%
                   </div>
                 </div>

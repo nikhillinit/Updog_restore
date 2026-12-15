@@ -118,7 +118,7 @@ export default function FundSetup() {
   const requestedKey = useStepKey();
   const [, setLocation] = useLocation();
   const search = useSearch();
-  const { markStepVisited, getRedirectUrl } = useWizardStepGuard();
+  const sessionId = useFundSelector((s) => s.sessionId);
   const draftFundId = useFundSelector((s) => s.draftFundId);
   const needsServerHydration = useFundSelector((s) => s.needsServerHydration);
   const [hydrated, draftServerReady, fundName, pendingCommand, creationKey] = useFundTuple(
@@ -126,7 +126,7 @@ export default function FundSetup() {
   );
   const hasLocalSession = useFundSelector(hasFundWorkspaceSession);
   const pendingFinalize = pendingCommand?.operation === 'finalize';
-  const recoveryBlocksEditing = needsServerHydration && draftFundId !== null && !pendingFinalize;
+  const draftETag = useFundSelector((s) => s.draftETag);
   const key = pendingFinalize ? 'review' : requestedKey;
   React.useEffect(() => {
     if (!pendingFinalize || requestedKey === 'review') return;
@@ -144,6 +144,11 @@ export default function FundSetup() {
     missingDraftFundId,
     startRevision,
   } = useFundDraftSync({ stepKey: key });
+  const hasDraft = draftFundId != null && draftServerReady;
+  const unverifiedDraft =
+    hasDraft && draftETag == null && (status === 'error' || status === 'idle');
+  const recoveryBlocksEditing =
+    (needsServerHydration || unverifiedDraft) && draftFundId != null && !pendingFinalize;
   // Stamp only a save this tab confirmed; hydrating an old draft must not claim "saved now".
   const [savedAt, setSavedAt] = React.useState<Date | null>(null);
   const previousStatus = React.useRef(status);
@@ -168,10 +173,20 @@ export default function FundSetup() {
     if (needsLocalSessionIdentity) fundStore.getState().reserveCreationKey();
   }, [needsLocalSessionIdentity]);
 
+  // Publication retires the draft before Review finishes its success or reauthentication flow.
+  // A still-mounted Review must not reopen that draft or bounce to another step.
+  const [reviewSession, setReviewSession] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    if (key !== 'review') setReviewSession(null);
+    else if (hasLocalSession) setReviewSession(sessionId);
+  }, [key, hasLocalSession, sessionId]);
+  const finishingReview =
+    key === 'review' && reviewSession != null && reviewSession !== sessionId && !hasLocalSession;
+
   // Explicit ?fundId=N: resume that server draft, unless a different local
   // session still has unsettled changes. Bare /fund-setup never creates anything.
   React.useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || finishingReview) return;
     if (explicitFund.kind !== 'valid' || explicitFund.id === draftFundId) {
       setSwitchBlocked(false);
       return;
@@ -188,6 +203,7 @@ export default function FundSetup() {
     draftFundId,
     draftServerReady,
     explicitFund,
+    finishingReview,
     hasLocalSession,
     hydrated,
     pendingCommand,
@@ -208,11 +224,30 @@ export default function FundSetup() {
   // Get current step number from key
   const currentStepNumber = WIZARD_STEPS.find((s) => s.id === key)?.number || 1;
 
-  // Step guard: redirect if trying to skip ahead via URL manipulation
-  React.useEffect(() => {
-    if (pendingFinalize || isHydrating || recoveryBlocksEditing || key === 'not-found') return; // Recovery replays an already dispatched command.
+  // Keep an explicit draft address intact while useFundDraftSync verifies the target.
+  const openingOtherFund = explicitFund.kind === 'valid' && explicitFund.id !== draftFundId;
+  const invalidTarget = openingOtherFund || explicitFund.kind === 'invalid';
+  const hideMismatchedDraft = invalidTarget && !pendingFinalize && !finishingReview;
+  const reviewLink = explicitFund.kind === 'valid' && key === 'review';
+  const { visitedSteps, markStepVisited, getRedirectUrl } = useWizardStepGuard({
+    sessionId,
+    hasDraft,
+    resumeReview: reviewLink && !openingOtherFund && draftServerReady && status === 'synced',
+  });
 
-    const redirectUrl = getRedirectUrl(currentStepNumber);
+  const checkRoute =
+    hydrated &&
+    !invalidTarget &&
+    !finishingReview &&
+    !pendingFinalize &&
+    !isHydrating &&
+    !recoveryBlocksEditing &&
+    key !== 'not-found' &&
+    !(reviewLink && hasDraft && status !== 'synced');
+  const redirectUrl = checkRoute ? getRedirectUrl(currentStepNumber) : null;
+
+  React.useEffect(() => {
+    if (!checkRoute) return;
     if (redirectUrl) {
       // Log the bypass attempt in development
       if (import.meta.env.DEV) {
@@ -226,22 +261,13 @@ export default function FundSetup() {
         attemptedStep: currentStepNumber,
         redirectUrl,
       });
-      setLocation(redirectUrl);
+      setLocation(redirectUrl, { replace: true });
       return;
     }
 
     // Mark step as visited if legitimately accessed
     markStepVisited(currentStepNumber);
-  }, [
-    currentStepNumber,
-    getRedirectUrl,
-    isHydrating,
-    key,
-    markStepVisited,
-    pendingFinalize,
-    recoveryBlocksEditing,
-    setLocation,
-  ]);
+  }, [checkRoute, currentStepNumber, key, markStepVisited, redirectUrl, setLocation]);
 
   // Emit telemetry on step load
   React.useEffect(() => {
@@ -275,7 +301,10 @@ export default function FundSetup() {
         <ModernWizardProgress
           steps={WIZARD_STEPS}
           currentStepId={key}
-          enableNavigation={!pendingFinalize && !recoveryBlocksEditing}
+          visitedSteps={visitedSteps}
+          enableNavigation={
+            !pendingFinalize && !isHydrating && !recoveryBlocksEditing && !invalidTarget && hasDraft
+          }
         />
 
         {(isHydrating && draftFundId != null) || needsLocalSessionIdentity ? (
@@ -317,6 +346,16 @@ export default function FundSetup() {
                     >
                       Open fund workspace
                     </Button>
+                    {hasLocalSession && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setLocation('/fund-setup')}
+                      >
+                        Return to current draft
+                      </Button>
+                    )}
                     {switchBlocked && explicitFund.kind === 'valid' && !pendingCommand && (
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
@@ -479,7 +518,7 @@ export default function FundSetup() {
             )}
 
             {/* Step Content */}
-            {recoveryBlocksEditing ? (
+            {hideMismatchedDraft || redirectUrl ? null : recoveryBlocksEditing ? (
               <div
                 data-testid="draft-recovery-required"
                 className="mx-auto max-w-4xl px-4 py-6 text-sm text-presson-text"

@@ -1,4 +1,4 @@
-import React from 'react';
+import { useEffect, useRef } from 'react';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useLocation } from 'wouter';
@@ -8,116 +8,116 @@ interface WizardStep {
   number: number;
   title: string;
   description: string;
-  completed?: boolean;
-  current?: boolean;
 }
 
 interface ModernWizardProgressProps {
   steps: WizardStep[];
   currentStepId: string;
-  enableNavigation?: boolean; // Allow clicking on steps to navigate
+  visitedSteps: ReadonlySet<number>;
+  enableNavigation: boolean;
 }
 
 export function ModernWizardProgress({
   steps,
   currentStepId,
-  enableNavigation = true,
+  visitedSteps,
+  enableNavigation,
 }: ModernWizardProgressProps) {
   const [, navigate] = useLocation();
+  const currentIndex = steps.findIndex((step) => step.id === currentStepId);
 
-  // Map step ID to step number for navigation
-  const stepToNumber: Record<string, string> = {
-    'fund-basics': '1',
-    'investment-rounds': '2',
-    'capital-structure': '3',
-    'investment-strategy': '4',
-    distributions: '5',
-    'cashflow-management': '6',
-  };
-
-  const handleStepClick = (stepId: string) => {
-    if (!enableNavigation) return;
-
-    const stepNumber = stepToNumber[stepId];
-    if (stepNumber) {
-      navigate(`/fund-setup?step=${stepNumber}`);
-    }
-  };
+  const navigation = useRef<HTMLElement>(null);
+  const previousStep = useRef(currentStepId);
+  useEffect(() => {
+    if (previousStep.current === currentStepId) return;
+    previousStep.current = currentStepId;
+    navigation.current?.focus({ preventScroll: true });
+    navigation.current?.scrollIntoView?.({ block: 'start' });
+  }, [currentStepId]);
 
   return (
-    <div className="bg-white border-b border-beige shadow-sm">
-      <div className="max-w-7xl mx-auto px-6 py-5">
-        {/* Header */}
-        <div className="text-center mb-6">
-          <div className="font-inter text-xs font-semibold uppercase tracking-[0.18em] text-charcoal/70">
-            PRESS ON VENTURES
+    <nav
+      ref={navigation}
+      tabIndex={-1}
+      aria-label="Fund setup steps"
+      className="border-b border-presson-borderSubtle bg-presson-surface outline-none"
+    >
+      <div className="mx-auto max-w-6xl px-3 py-4 sm:px-6 lg:py-5">
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-2 px-1 lg:mb-4">
+          <div>
+            <div className="font-inter text-xs font-semibold uppercase tracking-[0.16em] text-presson-textMuted">
+              PRESS ON VENTURES
+            </div>
+            <h1 className="mt-1 font-inter text-lg font-semibold tracking-tight text-presson-text sm:text-xl">
+              Fund Construction Wizard
+            </h1>
           </div>
-          <h1 className="mt-1 font-poppins text-2xl font-light tracking-tight text-charcoal">
-            Fund Construction Wizard
-          </h1>
+          {currentIndex >= 0 && (
+            <p
+              aria-live="polite"
+              className="font-inter text-sm tabular-nums text-presson-textMuted"
+            >
+              Step {currentIndex + 1} of {steps.length}
+            </p>
+          )}
         </div>
+        <ol className="flex">
+          {steps.map((step, index) => {
+            const isCurrent = index === currentIndex;
+            const isPrevious = index < currentIndex;
+            const canJump = enableNavigation && !isCurrent && visitedSteps.has(step.number);
 
-        {/* Progress Indicator */}
-        <div className="mb-2">
-          {/* Progress Bar */}
-          <div className="relative mb-6">
-            <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-beige -translate-y-1/2" />
-            <div
-              className="absolute top-1/2 left-0 h-0.5 bg-charcoal -translate-y-1/2 transition-all duration-500"
-              style={{
-                width: `${((steps.findIndex((s) => s.id === currentStepId) + 1) / steps.length) * 100}%`,
-              }}
-            />
-          </div>
-
-          {/* Step Circles */}
-          <div className="flex justify-between items-center">
-            {steps.map((step, index) => {
-              const isCompleted =
-                step.completed || steps.findIndex((s) => s.id === currentStepId) > index;
-              const isCurrent = step.id === currentStepId;
-              const isClickable = enableNavigation && stepToNumber[step.id];
-
-              return (
-                <div key={step.id} className="flex flex-col items-center relative">
-                  {/* Circle */}
-                  <button
-                    type="button"
-                    onClick={() => handleStepClick(step.id)}
-                    disabled={!isClickable}
-                    aria-label={`Step ${step.number}: ${step.title}`}
-                    aria-current={isCurrent ? 'step' : undefined}
+            return (
+              <li key={step.id} className="relative min-w-0 flex-1">
+                {index > 0 && (
+                  <span
+                    aria-hidden="true"
                     className={cn(
-                      'w-11 h-11 rounded-full flex items-center justify-center font-inter font-semibold text-sm transition-all duration-300 relative z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charcoal focus-visible:ring-offset-2',
-                      isCompleted
-                        ? 'bg-charcoal text-white'
-                        : isCurrent
-                          ? 'bg-charcoal text-white ring-4 ring-beige'
-                          : 'bg-white border-2 border-beige text-charcoal/60',
-                      isClickable && 'hover:scale-110 cursor-pointer',
-                      !isClickable && 'cursor-default'
+                      'absolute right-1/2 top-[21px] h-0.5 w-full',
+                      index <= currentIndex ? 'bg-presson-accent' : 'bg-presson-borderSubtle'
+                    )}
+                  />
+                )}
+                <button
+                  type="button"
+                  onClick={() => navigate(`/fund-setup?step=${step.number}`)}
+                  disabled={!canJump}
+                  aria-label={`Step ${step.number}: ${step.title}`}
+                  aria-current={isCurrent ? 'step' : undefined}
+                  title={step.title}
+                  className={cn(
+                    'group relative z-10 flex min-h-11 w-full flex-col items-center rounded-presson-sm pt-1.5 font-inter focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-presson-accent',
+                    !canJump && 'cursor-default'
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'flex size-8 items-center justify-center rounded-full border bg-presson-surface text-sm font-semibold tabular-nums',
+                      isCurrent || isPrevious
+                        ? 'border-presson-accent bg-presson-accent text-presson-accentOn'
+                        : 'border-presson-borderSubtle text-presson-textMuted',
+                      isCurrent && 'ring-4 ring-presson-highlight',
+                      canJump &&
+                        'border-presson-accent group-hover:ring-4 group-hover:ring-presson-highlight'
                     )}
                   >
-                    {isCompleted && !isCurrent ? <Check className="w-5 h-5" /> : step.number}
-                  </button>
-
-                  {/* Step Info */}
-                  <div className="mt-3 text-center max-w-28">
-                    <div
-                      className={cn(
-                        'font-poppins text-xs font-medium uppercase tracking-wide',
-                        isCurrent ? 'text-charcoal' : 'text-charcoal/70'
-                      )}
-                    >
-                      {step.title}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+                    {isPrevious ? <Check aria-hidden="true" className="size-4" /> : step.number}
+                  </span>
+                  <span
+                    className={cn(
+                      'sr-only mt-3 max-w-28 text-balance text-xs font-medium tracking-wide lg:not-sr-only lg:mt-3',
+                      isCurrent ? 'font-semibold text-presson-text' : 'text-presson-textMuted',
+                      canJump && 'group-hover:underline'
+                    )}
+                  >
+                    {step.title}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
       </div>
-    </div>
+    </nav>
   );
 }

@@ -44,6 +44,7 @@ vi.mock('@/components/ErrorBoundary', () => ({
 
 vi.mock('@/hooks/useWizardStepGuard', () => ({
   useWizardStepGuard: () => ({
+    visitedSteps: new Set([1, 2, 3, 4, 5, 6, 7]),
     markStepVisited: mockMarkStepVisited,
     getRedirectUrl: () => null,
   }),
@@ -81,37 +82,20 @@ function expectProgress(currentStep: number) {
     expect(button).toHaveAccessibleName(`Step ${number}: ${stepTitles[index]}`);
     expect(button.parentElement).toHaveTextContent(stepTitles[index]!);
     expect(button).toHaveAttribute('type', 'button');
-    if (number === 7) {
-      expect(button).toBeDisabled();
-    } else {
-      expect(button).toBeEnabled();
-    }
-
+    // These routed renders have no persisted draft, even if the guard remembers all steps.
+    expect(button).toBeDisabled();
     if (number < currentStep) {
-      expect(button).toHaveClass('bg-charcoal', 'text-white');
       expect(button.querySelector('svg.lucide-check')).toBeInTheDocument();
-      expect(button).toHaveTextContent(/^$/);
     } else {
-      expect(button.querySelector('svg')).not.toBeInTheDocument();
       expect(button).toHaveTextContent(String(number));
     }
-
     if (number === currentStep) {
-      expect(button).toHaveClass('bg-charcoal', 'text-white', 'ring-4', 'ring-beige');
       expect(button).toHaveAttribute('aria-current', 'step');
+      expect(screen.getByText(`Step ${currentStep} of 7`)).toBeInTheDocument();
     } else {
-      expect(button).not.toHaveClass('ring-4');
       expect(button).not.toHaveAttribute('aria-current');
     }
-
-    if (number > currentStep) {
-      expect(button).toHaveClass('bg-white', 'border-2', 'border-beige', 'text-charcoal/60');
-    }
   });
-
-  // The fill has no semantic progress role; lock its rendered width directly.
-  const fill = screen.getByTestId('fund-setup-wizard').querySelector<HTMLElement>('.duration-500');
-  expect(fill).toHaveStyle({ width: `${(currentStep / 7) * 100}%` });
 }
 
 describe('FundSetup draft sync', () => {
@@ -268,6 +252,23 @@ describe('FundSetup draft sync', () => {
     expect(mockSaveFundDraft).not.toHaveBeenCalled();
   });
 
+  it('keeps the result of a published review link visible without reopening the retired draft', async () => {
+    mockLocation.value = '/fund-setup?step=7&fundId=88';
+    fundStore.setState({ draftFundId: 88, draftServerReady: true });
+    mockFetchFundDraft.mockResolvedValue({
+      config: { fundName: 'Published fund' },
+      etag: SERVER_ETAG,
+    });
+    const { default: FundSetup } = await import('@/pages/fund-setup');
+    render(<FundSetup />);
+    await screen.findByText('Review Step');
+    act(() => resetFundWorkspace());
+    expect(screen.getByText('Review Step')).toBeInTheDocument();
+    expect(fundStore.getState().draftFundId).toBeNull();
+    expect(mockFetchFundDraft).toHaveBeenCalledTimes(1);
+    expect(mockSetLocation).not.toHaveBeenCalled();
+  });
+
   it('does not replace an unresolved creation when an explicit fund URL is opened', async () => {
     mockLocation.value = '/fund-setup?fundId=99';
     const pending = {
@@ -288,6 +289,18 @@ describe('FundSetup draft sync', () => {
     expect(fundStore.getState().pendingCommand).toEqual(pending);
     expect(fundStore.getState().draftFundId).toBeNull();
     expect(mockFetchFundDraft).not.toHaveBeenCalled();
+  });
+
+  it('does not show the wrong review when the selected fund conflicts with local edits', async () => {
+    mockLocation.value = '/fund-setup?step=7&fundId=99';
+    act(() => fundStore.setState({ creationKey: crypto.randomUUID(), fundName: 'Local draft' }));
+    const { default: FundSetup } = await import('@/pages/fund-setup');
+    render(<FundSetup />);
+    expect(await screen.findByTestId('draft-switch-blocked')).toHaveTextContent('Local draft');
+    expect(screen.queryByText('Review Step')).not.toBeInTheDocument();
+    expect(mockMarkStepVisited).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Return to current draft' }));
+    expect(mockSetLocation).toHaveBeenCalledWith('/fund-setup');
   });
 
   it('does not replace unnamed pre-create edits when an explicit fund URL is opened', async () => {
@@ -436,11 +449,15 @@ describe('FundSetup draft sync', () => {
     expect(screen.getByText('Step Not Found')).toBeInTheDocument();
   });
 
-  it.each([1, 2, 3, 4, 5, 6])('navigates an enabled circle to step %i', async (step) => {
+  it.each([1, 2, 3, 4, 6, 7])('revisits an accessible step %i after hydration', async (step) => {
     mockLocation.value = '/fund-setup?step=5';
+    fundStore.setState({ draftFundId: 88, draftServerReady: true });
+    mockFetchFundDraft.mockResolvedValue({ config: { fundName: 'Test Fund' }, etag: SERVER_ETAG });
     const { default: FundSetup } = await import('@/pages/fund-setup');
     render(<FundSetup />);
 
+    await screen.findByText('Distributions Step');
+    expect(screen.getByRole('button', { name: /Step 5:/ })).toBeDisabled();
     await userEvent.click(
       screen.getByRole('button', { name: `Step ${step}: ${stepTitles[step - 1]}` })
     );
@@ -963,6 +980,8 @@ describe('FundSetup draft sync', () => {
     await waitFor(() => {
       expect(screen.getByTestId('draft-sync-error')).toHaveTextContent('Draft load failed');
     });
+    expect(screen.queryByText('Fund Basics Step')).not.toBeInTheDocument();
+    expect(screen.getByTestId('draft-recovery-required')).toBeVisible();
 
     await userEvent.click(screen.getByRole('button', { name: 'Retry Sync' }));
 

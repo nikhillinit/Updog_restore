@@ -64,9 +64,7 @@ vi.mock('@/lib/wizard-telemetry', () => ({
 
 vi.mock('@/services/fund-drafts', () => ({
   isMissingDraftError: () => false,
-  fetchFundDraft: async () => {
-    throw new Error('No draft fetch expected');
-  },
+  fetchFundDraft: async () => ({ config: {}, etag: '"0000000000000001"' }),
   saveFundDraft: (fundId: number, payload: unknown) => draftServer.save(fundId, payload),
 }));
 
@@ -116,16 +114,18 @@ describe('routed fund draft autosave debounce behavior', () => {
     clearDraftSaveAcknowledgement();
     vi.useRealTimers();
     draftServer.reset();
-    sessionStorage.setItem('wizard-visited-steps', JSON.stringify([1, 2, 3, 4, 5]));
-
     const initialState = fundStore.getInitialState();
+    sessionStorage.setItem(
+      'wizard-visited-steps',
+      JSON.stringify({ sessionId: initialState.sessionId, highestVisitedStep: 5 })
+    );
     act(() => {
       fundStore.setState(
         {
           ...initialState,
           hydrated: true,
           draftFundId: 55,
-          draftServerReady: false,
+          draftServerReady: true,
         },
         true
       );

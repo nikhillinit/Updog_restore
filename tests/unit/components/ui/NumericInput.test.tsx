@@ -275,6 +275,27 @@ describe('NumericInput', () => {
   });
 
   describe('Keyboard Navigation', () => {
+    it.each([
+      { initial: 20, step: 1, keys: '{ArrowUp}', expected: '21' },
+      { initial: 2.1, step: 0.1, keys: '{ArrowUp}{ArrowUp}', expected: '2.3' },
+      { initial: 0.3, step: 0.1, keys: '{ArrowDown}', expected: '0.2' },
+    ])('keeps the stepped value $expected on Tab', async ({ initial, step, keys, expected }) => {
+      function ControlledRate() {
+        const [rate, setRate] = useState<number | undefined>(initial);
+        return <NumericInput label="Rate" value={rate} onChange={setRate} step={step} />;
+      }
+
+      const user = userEvent.setup();
+      render(<ControlledRate />);
+      const input = screen.getByRole('textbox', { name: 'Rate' });
+      await user.click(input);
+      await user.keyboard(keys);
+      expect(input).toHaveValue(expected);
+      await user.tab();
+      expect(input).not.toHaveFocus();
+      expect(input).toHaveValue(expected);
+    });
+
     it('increments value with ArrowUp', async () => {
       const onChange = vi.fn();
       render(<NumericInput label="Test" value={10} onChange={onChange} step={1} />);

@@ -1,7 +1,9 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearch } from 'wouter';
-import { Menu, X } from 'lucide-react';
+import { Lock, LogOut, Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { POVIcon } from '@/components/ui/POVLogo';
+import { BRANDING } from '@/config/branding';
 import Sidebar from '@/components/layout/sidebar';
 import { useQueryClient } from '@tanstack/react-query';
 import { ApiError, apiRequest, clearIdentityScopedQueries } from '@/lib/queryClient';
@@ -27,7 +29,7 @@ const FundConstructionKpiHeader = lazy(() =>
   }))
 );
 
-const MOBILE_NAVIGATION_DISABLED_REASON = 'Complete fund setup to access this route.';
+const MOBILE_SETUP_HINT_ID = 'mobile-navigation-setup-hint';
 
 function DisabledMobileNavigationItem({
   item,
@@ -36,23 +38,16 @@ function DisabledMobileNavigationItem({
   item: NavigationItem;
   disabledReasonId: string | undefined;
 }) {
-  const Icon = item.icon;
-
   return (
     <button
       type="button"
       disabled
-      className="flex min-h-11 min-w-0 items-center gap-2 rounded-md px-3 py-2 text-sm text-charcoal/40"
+      className="flex min-h-11 min-w-0 items-center gap-2 rounded-md px-2 py-2 text-left text-sm text-presson-textMuted"
       aria-disabled="true"
       aria-describedby={disabledReasonId}
     >
-      {disabledReasonId && (
-        <span id={disabledReasonId} className="sr-only">
-          {MOBILE_NAVIGATION_DISABLED_REASON}
-        </span>
-      )}
-      <Icon className="h-4 w-4 flex-shrink-0" />
-      <span className="truncate">{item.label}</span>
+      <Lock aria-hidden="true" className="h-4 w-4 shrink-0" />
+      <span className="min-w-0 break-words">{item.label}</span>
     </button>
   );
 }
@@ -76,14 +71,14 @@ function EnabledMobileNavigationItem({
       onClick={onNavigate}
       aria-label={item.label}
       aria-current={isActive ? 'page' : undefined}
-      className={`flex min-h-11 min-w-0 items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-beige focus-visible:ring-offset-2 ${
+      className={`flex min-h-11 min-w-0 items-center gap-2 rounded-md px-2 py-2 text-sm font-medium motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-presson-accent focus-visible:ring-offset-2 ${
         isActive
-          ? 'bg-pov-charcoal text-pov-white'
-          : 'text-charcoal/70 hover:bg-pov-gray hover:text-charcoal'
+          ? 'bg-presson-accent text-presson-accentOn'
+          : 'text-presson-text hover:bg-presson-surfaceSubtle'
       }`}
     >
-      <Icon className="h-4 w-4 flex-shrink-0" />
-      <span className="truncate">{item.label}</span>
+      <Icon aria-hidden="true" className="h-4 w-4 shrink-0" />
+      <span className="min-w-0 break-words">{item.label}</span>
     </Link>
   );
 }
@@ -102,7 +97,7 @@ function MobileNavigationItem({
   const href = resolveNavigationHref(item, navigationContext);
   const isActive = activeModule === item.id;
   const isDisabled = !isNavigationItemEnabled(item, navigationContext);
-  const disabledReasonId = isDisabled ? `mobile-navigation-disabled-reason-${item.id}` : undefined;
+  const disabledReasonId = navigationContext.needsSetup ? MOBILE_SETUP_HINT_ID : undefined;
 
   if (!href || isDisabled) {
     return <DisabledMobileNavigationItem item={item} disabledReasonId={disabledReasonId} />;
@@ -135,8 +130,13 @@ export function MobileNavigation({
   const items = [...getNavigationItems(), ...getFooterNavigationItems()];
 
   return (
-    <nav className="md:hidden border-b border-beige-200 bg-pov-white px-3 py-2" aria-label="Mobile">
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <nav className="lg:hidden border-b border-beige-200 bg-pov-white px-3 py-2" aria-label="Mobile">
+      {needsSetup && (
+        <p id={MOBILE_SETUP_HINT_ID} className="px-2 py-2 text-sm text-presson-textMuted">
+          Complete fund setup to unlock the other sections.
+        </p>
+      )}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {items.map((item) => (
           <MobileNavigationItem
             key={item.id}
@@ -151,25 +151,6 @@ export function MobileNavigation({
   );
 }
 
-function MobileNavigationToggle({ isOpen, onToggle }: { isOpen: boolean; onToggle: () => void }) {
-  const Icon = isOpen ? X : Menu;
-
-  return (
-    <div className="md:hidden border-b border-beige-200 bg-pov-white px-3 py-2">
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={isOpen}
-        aria-controls="mobile-app-navigation"
-        className="inline-flex min-h-11 items-center gap-2 rounded-md border border-beige-200 px-3 py-2 text-sm font-medium text-charcoal shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-beige focus-visible:ring-offset-2"
-      >
-        <Icon className="h-4 w-4" />
-        Navigation
-      </button>
-    </div>
-  );
-}
-
 export function AppLayout({
   children,
   session,
@@ -181,6 +162,14 @@ export function AppLayout({
   const search = useSearch();
   const queryClient = useQueryClient();
   const [isMobileNavigationOpen, setIsMobileNavigationOpen] = useState(false);
+  const navigationToggle = useRef<HTMLButtonElement>(null);
+  const NavigationIcon = isMobileNavigationOpen ? X : Menu;
+  const handleNavigationKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key !== 'Escape' || !isMobileNavigationOpen || event.defaultPrevented) return;
+    event.preventDefault();
+    setIsMobileNavigationOpen(false);
+    navigationToggle.current?.focus();
+  };
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
   const [boundActor, setBoundActor] = useState<{ id: string; role: string | null } | null>(null);
@@ -254,38 +243,59 @@ export function AppLayout({
             <DynamicFundHeader />
           </Suspense>
         )}
-        <div className="flex justify-end border-b border-beige-200 bg-pov-white px-4 py-1">
-          {logoutError && (
-            <p id="logout-error" role="alert" className="mr-4 text-sm text-error-dark">
-              {logoutError}
-            </p>
-          )}
-          <Button
-            variant="ghost"
-            type="button"
-            onClick={() => void handleLogout()}
-            disabled={isLoggingOut || !session.user}
-            aria-describedby={logoutError ? 'logout-error' : undefined}
-            className="min-h-11 min-w-11 text-charcoal-600"
-          >
-            {isLoggingOut ? 'Logging out...' : 'Log out'}
-          </Button>
+        <div onKeyDown={handleNavigationKeyDown}>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-presson-borderSubtle bg-presson-surface px-4 py-1 lg:justify-end">
+            <div className="mr-auto hidden items-center gap-3 pl-1 font-inter text-xl font-bold tracking-tight lg:flex">
+              <POVIcon size="sm" />
+              {BRANDING.app.name}
+            </div>
+            <Button
+              ref={navigationToggle}
+              variant="ghost"
+              type="button"
+              onClick={() => setIsMobileNavigationOpen((isOpen) => !isOpen)}
+              aria-expanded={isMobileNavigationOpen}
+              aria-controls="mobile-app-navigation"
+              className="min-h-11 px-2 text-presson-text motion-reduce:transition-none lg:hidden"
+            >
+              <NavigationIcon aria-hidden="true" />
+              Navigation
+            </Button>
+            {logoutError && (
+              <p
+                id="logout-error"
+                role="alert"
+                className="order-last basis-full pb-2 text-sm text-error-dark md:order-none md:basis-auto md:pb-0"
+              >
+                {logoutError}
+              </p>
+            )}
+            <Button
+              variant="ghost"
+              type="button"
+              onClick={() => void handleLogout()}
+              disabled={isLoggingOut || !session.user}
+              aria-describedby={logoutError ? 'logout-error' : undefined}
+              className="min-h-11 min-w-11 text-charcoal-600"
+            >
+              <LogOut aria-hidden="true" className="size-4" />
+              {isLoggingOut ? 'Logging out...' : 'Log out'}
+            </Button>
+          </div>
+          <div id="mobile-app-navigation" hidden={!isMobileNavigationOpen}>
+            {isMobileNavigationOpen && (
+              <MobileNavigation
+                activeModule={activeModule}
+                onNavigate={() => setIsMobileNavigationOpen(false)}
+              />
+            )}
+          </div>
         </div>
       </header>
-      <MobileNavigationToggle
-        isOpen={isMobileNavigationOpen}
-        onToggle={() => setIsMobileNavigationOpen((isOpen) => !isOpen)}
-      />
-      {isMobileNavigationOpen && (
-        <div id="mobile-app-navigation">
-          <MobileNavigation
-            activeModule={activeModule}
-            onNavigate={() => setIsMobileNavigationOpen(false)}
-          />
-        </div>
-      )}
       <div className="flex min-w-0 flex-1">
-        <Sidebar activeModule={activeModule} className="hidden md:flex" />
+        <div className="relative z-20 hidden w-16 shrink-0 lg:block">
+          <Sidebar activeModule={activeModule} />
+        </div>
         <main className="min-w-0 flex-1 overflow-auto bg-pov-gray">{children}</main>
       </div>
     </div>

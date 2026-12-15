@@ -138,6 +138,13 @@ describe('FundSetup', () => {
   });
 
   it('resolves the second step from the query string', () => {
+    act(() =>
+      fundStore.setState({
+        draftFundId: 42,
+        draftServerReady: true,
+        draftETag: '"0000000000000001"',
+      })
+    );
     state.search = 'step=2';
     render(<FundSetup />);
     expect(screen.getByTestId('wizard-step-investment-rounds-container')).toHaveTextContent(
@@ -152,10 +159,20 @@ describe('FundSetup', () => {
   });
 
   it('redirects when the step guard rejects the route', async () => {
+    act(() =>
+      fundStore.setState({
+        draftFundId: 42,
+        draftServerReady: true,
+        draftETag: '"0000000000000001"',
+      })
+    );
     state.search = 'step=3';
     state.redirectUrl = '/fund-setup?step=1';
     render(<FundSetup />);
-    await waitFor(() => expect(state.navigate).toHaveBeenCalledWith('/fund-setup?step=1'));
+    expect(screen.queryByText('Capital Structure Step')).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(state.navigate).toHaveBeenCalledWith('/fund-setup?step=1', { replace: true })
+    );
   });
 
   it('shows hydration state for a persisted draft', () => {

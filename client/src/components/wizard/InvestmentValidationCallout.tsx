@@ -1,12 +1,11 @@
 /**
- * InvestmentValidationCallout - Sticky bottom validation summary for investment rounds
+ * InvestmentValidationCallout - Inline validation summary for investment rounds
  *
  * Features:
  * - Shows validation status (success/warning/error)
  * - Displays key metrics when valid (journey length, total capital, avg rates)
  * - Shows stage breakdown in grid
  * - Animated issue list when invalid
- * - Sticky positioning at bottom of viewport
  */
 
 import React, { useMemo } from 'react';
@@ -57,7 +56,7 @@ export function InvestmentValidationCallout({
       title: 'text-success-dark',
       text: 'text-success-dark',
       badge: 'bg-success/10 text-success-dark',
-      accent: 'text-success',
+      accent: 'text-success-dark',
       cardBg: 'bg-white/60 border-success/30',
     },
     warning: {
@@ -114,21 +113,20 @@ export function InvestmentValidationCallout({
     <motion.div
       className={cn(
         `${currentStyle.bg} border ${currentStyle.border} rounded-lg shadow-sm`,
-        'sticky bottom-6 z-20 overflow-hidden',
         className
       )}
       initial={{ y: 20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.3 }}
     >
-      <div className="p-4">
-        <div className="flex items-start gap-4">
-          <div className="flex-shrink-0 mt-0.5">{currentStyle.icon}</div>
-          <div className="flex-1">
+      <div className="p-3 sm:p-4">
+        <div className="sm:flex sm:items-start sm:gap-4">
+          <div className="hidden sm:block flex-shrink-0 mt-0.5">{currentStyle.icon}</div>
+          <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
             <div className="flex items-center justify-between mb-3">
               <h4
                 className={cn(
-                  'text-sm font-semibold flex items-center gap-2 font-poppins',
+                  'text-sm font-semibold flex flex-wrap items-center gap-2 font-poppins',
                   currentStyle.title
                 )}
               >
@@ -161,83 +159,71 @@ export function InvestmentValidationCallout({
                 {/* Key Metrics Grid */}
                 <div
                   className={cn(
-                    'grid grid-cols-4 gap-4 pb-4 border-b',
+                    'grid grid-cols-2 lg:grid-cols-4 gap-3 pb-4 border-b',
                     status === 'success' ? 'border-success/30' : 'border-beige-200/50'
                   )}
                 >
                   <div>
-                    <span
-                      className={cn(
-                        'text-[10px] uppercase tracking-wider font-medium block mb-0.5',
-                        currentStyle.accent
-                      )}
-                    >
+                    <span className={cn('text-xs font-medium block mb-0.5', currentStyle.accent)}>
                       Journey
                     </span>
                     <div
                       className={cn(
-                        'flex items-center gap-1.5 font-bold text-lg font-poppins',
+                        'flex items-center gap-1.5 font-bold text-base sm:text-lg tabular-nums',
                         currentStyle.title
                       )}
                     >
-                      <Clock className={cn('w-4 h-4 opacity-70', currentStyle.accent)} />
+                      <Clock
+                        className={cn('hidden sm:block w-4 h-4 opacity-70', currentStyle.accent)}
+                      />
                       {displaySummary.journey}
                     </div>
                   </div>
                   <div>
-                    <span
-                      className={cn(
-                        'text-[10px] uppercase tracking-wider font-medium block mb-0.5',
-                        currentStyle.accent
-                      )}
-                    >
+                    <span className={cn('text-xs font-medium block mb-0.5', currentStyle.accent)}>
                       Total Capital
                     </span>
                     <div
                       className={cn(
-                        'flex items-center gap-1.5 font-bold text-lg font-poppins',
+                        'flex items-center gap-1.5 font-bold text-base sm:text-lg tabular-nums',
                         currentStyle.title
                       )}
                     >
-                      <DollarSign className={cn('w-4 h-4 opacity-70', currentStyle.accent)} />
+                      <DollarSign
+                        className={cn('hidden sm:block w-4 h-4 opacity-70', currentStyle.accent)}
+                      />
                       {displaySummary.capital}
                     </div>
                   </div>
                   <div>
-                    <span
-                      className={cn(
-                        'text-[10px] uppercase tracking-wider font-medium block mb-0.5',
-                        currentStyle.accent
-                      )}
-                    >
+                    <span className={cn('text-xs font-medium block mb-0.5', currentStyle.accent)}>
                       Avg Grad Rate
                     </span>
                     <div
                       className={cn(
-                        'flex items-center gap-1.5 font-bold text-lg font-poppins',
+                        'flex items-center gap-1.5 font-bold text-base sm:text-lg tabular-nums',
                         currentStyle.title
                       )}
                     >
-                      <TrendingUp className={cn('w-4 h-4 opacity-70', currentStyle.accent)} />
+                      <TrendingUp
+                        className={cn('hidden sm:block w-4 h-4 opacity-70', currentStyle.accent)}
+                      />
                       {displaySummary.graduation}
                     </div>
                   </div>
                   <div>
-                    <span
-                      className={cn(
-                        'text-[10px] uppercase tracking-wider font-medium block mb-0.5',
-                        currentStyle.accent
-                      )}
-                    >
+                    <span className={cn('text-xs font-medium block mb-0.5', currentStyle.accent)}>
                       Avg Exit Rate
                     </span>
                     <div
                       className={cn(
-                        'flex items-center gap-1.5 font-bold text-lg font-poppins',
+                        'flex items-center gap-1.5 font-bold text-base sm:text-lg tabular-nums',
                         currentStyle.title
                       )}
                     >
-                      <Percent className={cn('w-4 h-4 opacity-70', currentStyle.accent)} />
+                      <Percent
+                        className={cn('hidden sm:block w-4 h-4 opacity-70', currentStyle.accent)}
+                      />
                       {displaySummary.exitRate}
                     </div>
                   </div>
@@ -254,7 +240,7 @@ export function InvestmentValidationCallout({
                     >
                       Stage Breakdown
                     </h5>
-                    <div className="grid grid-cols-5 gap-2">
+                    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,6.5rem),1fr))] gap-2">
                       {stages.map((stage) => (
                         <div
                           key={stage.id}
@@ -270,20 +256,20 @@ export function InvestmentValidationCallout({
                             {stage.name}
                           </div>
                           <div className="space-y-0.5">
-                            <div className="flex justify-between text-[10px]">
-                              <span className={cn('opacity-70', currentStyle.text)}>Size</span>
+                            <div className="flex flex-wrap justify-between gap-x-1 text-xs tabular-nums">
+                              <span className={cn('font-normal', currentStyle.text)}>Size</span>
                               <span className={cn('font-medium', currentStyle.title)}>
                                 ${stage.roundSize}M
                               </span>
                             </div>
-                            <div className="flex justify-between text-[10px]">
-                              <span className={cn('opacity-70', currentStyle.text)}>Grad</span>
+                            <div className="flex flex-wrap justify-between gap-x-1 text-xs tabular-nums">
+                              <span className={cn('font-normal', currentStyle.text)}>Grad</span>
                               <span className={cn('font-medium', currentStyle.title)}>
                                 {stage.gradRate}%
                               </span>
                             </div>
-                            <div className="flex justify-between text-[10px]">
-                              <span className={cn('opacity-70', currentStyle.text)}>Exit</span>
+                            <div className="flex flex-wrap justify-between gap-x-1 text-xs tabular-nums">
+                              <span className={cn('font-normal', currentStyle.text)}>Exit</span>
                               <span className={cn('font-medium', currentStyle.title)}>
                                 {stage.exitRate}%
                               </span>
@@ -296,7 +282,7 @@ export function InvestmentValidationCallout({
                 )}
               </div>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-2" role="alert">
                 <AnimatePresence mode="popLayout">
                   {issues.map((issue, idx) => (
                     <motion.div

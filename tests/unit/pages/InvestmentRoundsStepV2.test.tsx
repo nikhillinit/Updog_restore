@@ -15,25 +15,8 @@ function renderInvestmentRoundsStep({ strict = false } = {}) {
   return render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
 }
 
-function getStageElements(stageName: string) {
-  const stageLabel = screen
-    .getAllByText(stageName)
-    .find((element) => element.closest('[role="button"]') != null);
-  const summaryRow = stageLabel?.closest('[role="button"]');
-  if (!(summaryRow instanceof HTMLDivElement)) {
-    throw new Error(`Unable to locate stage summary row for ${stageName}`);
-  }
-
-  const stageRoot = summaryRow.parentElement?.parentElement;
-  if (!(stageRoot instanceof HTMLDivElement)) {
-    throw new Error(`Unable to locate stage root for ${stageName}`);
-  }
-
-  return { summaryRow, stageRoot };
-}
-
-function getGraduationInput(summaryRow: HTMLElement) {
-  return within(summaryRow).getAllByRole('spinbutton')[2];
+function getGraduationInput(stageName: string) {
+  return screen.getByRole('spinbutton', { name: `${stageName} graduation rate` });
 }
 
 describe('InvestmentRoundsStepV2', () => {
@@ -54,23 +37,68 @@ describe('InvestmentRoundsStepV2', () => {
     });
   });
 
+  it('switches profiles and adds a stage without offering unavailable profile actions', () => {
+    renderInvestmentRoundsStep();
+
+    const profile = screen.getByRole('button', { name: 'B2B SaaS' });
+    fireEvent.click(profile);
+    expect(profile).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('heading', { name: 'B2B SaaS' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /duplicate|add sector profile/i })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Add Stage' }));
+    expect(screen.getByText('6 investment stages defined')).toBeVisible();
+  });
+
   it('loads pristine defaults with next-step enabled', () => {
     renderInvestmentRoundsStep();
 
-    const { summaryRow } = getStageElements('Series C');
-    const gradInput = getGraduationInput(summaryRow);
+    const gradInput = getGraduationInput('Series C');
 
     expect(gradInput).toHaveValue(0);
     expect(screen.getByTestId('next-step')).toBeEnabled();
   });
 
+  it('restores edited rates and added stages without replacing them on the next edit', () => {
+    const firstVisit = renderInvestmentRoundsStep();
+    fireEvent.change(getGraduationInput('Seed'), { target: { value: '47' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add Stage' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Seed investment stage assumptions' }));
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Seed exit rate' }), {
+      target: { value: '8' },
+    });
+    const saved = fundStore.getState().stages;
+    firstVisit.unmount();
+
+    renderInvestmentRoundsStep({ strict: true });
+    expect(fundStore.getState().stages).toBe(saved);
+    expect(getGraduationInput('Seed')).toHaveValue(47);
+    expect(getGraduationInput('New Stage')).toHaveValue(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Seed investment stage assumptions' }));
+    expect(screen.getByRole('spinbutton', { name: 'Seed exit rate' })).toHaveValue(8);
+    fireEvent.change(getGraduationInput('Series A'), { target: { value: '51' } });
+    expect(fundStore.getState().stages).toHaveLength(6);
+    expect(fundStore.getState().stages.find((stage) => stage.name === 'Seed')).toMatchObject({
+      graduate: 47,
+      exit: 8,
+    });
+  });
+
+  it('does not replace the saved strategy when editing local assumptions', () => {
+    const saved = fundStore.getState().stages;
+    renderInvestmentRoundsStep();
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Seed valuation' }), {
+      target: { value: '15' },
+    });
+    expect(fundStore.getState().stages).toBe(saved);
+  });
+
   it('disables next-step after an invalid terminal-stage edit', () => {
     renderInvestmentRoundsStep();
 
-    const { summaryRow } = getStageElements('Series C');
-    const gradInput = getGraduationInput(summaryRow);
+    const gradInput = getGraduationInput('Series C');
 
-    fireEvent.change(gradInput, { target: { value: '90' } });
+    fireEvent.change(gradInput, { target: { value: '10' } });
+    expect(screen.getByText(/last stage must have a 0% graduation rate/i)).toBeInTheDocument();
 
     expect(screen.getByTestId('next-step')).toBeDisabled();
   });
@@ -79,19 +107,18 @@ describe('InvestmentRoundsStepV2', () => {
     renderInvestmentRoundsStep();
 
     const nextButton = screen.getByTestId('next-step');
-    const { summaryRow, stageRoot } = getStageElements('Series C');
-    const gradInput = getGraduationInput(summaryRow);
+    const stageRoot = screen.getByRole('group', { name: 'Series C investment round' });
+    const gradInput = getGraduationInput('Series C');
 
     fireEvent.change(gradInput, { target: { value: '90' } });
     expect(nextButton).toBeDisabled();
 
-    fireEvent.click(summaryRow);
+    fireEvent.click(
+      within(stageRoot).getByRole('button', { name: 'Series C investment stage assumptions' })
+    );
     fireEvent.click(within(stageRoot).getByRole('button', { name: /reset to defaults/i }));
 
-    const refreshedSummaryRow = getStageElements('Series C').summaryRow;
-    const refreshedGradInput = getGraduationInput(refreshedSummaryRow);
-
-    expect(refreshedGradInput).toHaveValue(0);
+    expect(getGraduationInput('Series C')).toHaveValue(0);
     expect(nextButton).toBeEnabled();
   });
 
@@ -118,8 +145,7 @@ describe('InvestmentRoundsStepV2', () => {
     expect(fundStore.getState().sectorProfiles).toEqual(sectorProfiles);
     expect(fundStore.getState().allocations).toEqual(allocations);
 
-    const { summaryRow } = getStageElements('Seed');
-    fireEvent.change(getGraduationInput(summaryRow), { target: { value: '45' } });
+    fireEvent.change(getGraduationInput('Seed'), { target: { value: '45' } });
 
     const stages = fundStore.getState().stages;
     expect(stages.map((stage) => stage.name)).toEqual([

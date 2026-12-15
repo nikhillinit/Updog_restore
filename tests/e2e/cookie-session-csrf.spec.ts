@@ -163,3 +163,34 @@ test('browser completes the cookie session and CSRF lifecycle without localStora
   expect(await context.cookies()).toEqual([]);
   expect(await page.evaluate(() => window.localStorage.getItem('updog.authToken'))).toBeNull();
 });
+
+test('retries a failed session check and clears a rejected sign-in while typing', async ({
+  page,
+}) => {
+  let sessionAvailable = false;
+  await page.route('**/api/auth/session', (route) =>
+    route.fulfill({ status: sessionAvailable ? 401 : 503, json: {} })
+  );
+  await page.route('**/api/auth/csrf', (route) =>
+    route.fulfill({ json: { csrfToken: 'preauth-csrf-token' } })
+  );
+  await page.route('**/api/auth/login', (route) =>
+    route.fulfill({ status: 401, json: { error: 'invalid_credentials' } })
+  );
+
+  await page.goto('/login');
+  await expect(page.getByText('Unable to verify your session')).toBeVisible();
+  sessionAvailable = true;
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await page.getByLabel('Username').fill('test@example.com');
+  const password = page.getByLabel('Password', { exact: true });
+  await password.fill('incorrect');
+  await page.getByRole('button', { name: 'Show password' }).click();
+  await expect(password).toHaveAttribute('type', 'text');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(password).toHaveAttribute('type', 'password');
+  const error = page.getByText('Invalid username or password.');
+  await expect(error).toBeVisible();
+  await password.fill('updated');
+  await expect(error).toBeHidden();
+});

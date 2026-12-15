@@ -10,7 +10,7 @@
 
 import React, { useState } from 'react';
 import { Info, ChevronDown, ChevronUp, X } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
 interface InfoBannerProps {
@@ -29,6 +29,7 @@ export function InfoBanner({
   className,
 }: InfoBannerProps) {
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
+  const reducedMotion = useReducedMotion();
   const [isVisible, setIsVisible] = useState(true);
 
   if (!isVisible) return null;
@@ -44,23 +45,31 @@ export function InfoBanner({
         <div className="flex items-start gap-3 flex-1">
           <Info className="w-5 h-5 text-presson-info mt-0.5 flex-shrink-0" />
           <div className="flex-1">
-            <div
-              className={cn('flex items-center gap-2', description && 'cursor-pointer')}
-              onClick={() => description && setIsExpanded(!isExpanded)}
-            >
-              <h3 className="text-sm font-medium text-presson-info font-poppins">{title}</h3>
-              {description &&
-                (isExpanded ? (
-                  <ChevronUp className="w-4 h-4 text-presson-info" />
-                ) : (
-                  <ChevronDown className="w-4 h-4 text-presson-info" />
-                ))}
-            </div>
+            <h3 className="text-sm font-medium text-presson-info font-poppins">
+              {description ? (
+                <button
+                  type="button"
+                  aria-expanded={isExpanded}
+                  className="flex w-full items-center justify-between gap-2 text-left rounded focus-visible:ring-2 focus-visible:ring-presson-accent"
+                  onClick={() => setIsExpanded(!isExpanded)}
+                >
+                  {title}
+                  {isExpanded ? (
+                    <ChevronUp aria-hidden="true" className="size-4 shrink-0 text-presson-info" />
+                  ) : (
+                    <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-presson-info" />
+                  )}
+                </button>
+              ) : (
+                title
+              )}
+            </h3>
 
             <AnimatePresence>
               {isExpanded && description && (
                 <motion.div
-                  initial={{ height: 0, opacity: 0 }}
+                  initial={reducedMotion ? false : { height: 0, opacity: 0 }}
+                  transition={{ duration: reducedMotion ? 0 : 0.2 }}
                   animate={{ height: 'auto', opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
                   className="overflow-hidden"
@@ -74,7 +83,8 @@ export function InfoBanner({
         {dismissible && (
           <button
             onClick={() => setIsVisible(false)}
-            className="text-charcoal-400 hover:text-pov-charcoal transition-colors"
+            type="button"
+            className="ml-2 grid size-6 shrink-0 place-items-center text-presson-textMuted hover:text-presson-text"
             aria-label="Dismiss"
           >
             <X className="w-4 h-4" />

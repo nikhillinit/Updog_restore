@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useId } from 'react';
+import Decimal from '@shared/lib/decimal-config';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 
@@ -203,9 +204,11 @@ export function NumericInput({
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       e.preventDefault();
-      const currentValue = value ?? 0;
+      const currentValue = parseNumericValue(displayValue) ?? 0;
       const delta = e.key === 'ArrowUp' ? step : -step;
-      const newValue = clampValue(currentValue + delta);
+      const newValue = clampValue(new Decimal(currentValue).plus(delta).toNumber());
+      // Blur commits the editing buffer, so it must include keyboard changes too.
+      setDisplayValue(newValue?.toString() ?? '');
       onChange(newValue);
     } else if (e.key === 'Escape') {
       // Reset to original value on escape
@@ -221,7 +224,7 @@ export function NumericInput({
   return (
     <div className={cn('space-y-2', className)}>
       {/* Label with required indicator */}
-      <Label htmlFor={inputId} className="font-poppins font-medium text-sm text-pov-charcoal">
+      <Label htmlFor={inputId} className="block font-poppins font-medium text-sm text-pov-charcoal">
         {label}
         {required && <span className="text-pov-error ml-1">*</span>}
       </Label>
@@ -252,9 +255,9 @@ export function NumericInput({
           aria-describedby={error ? errorId : help ? helpId : undefined}
           className={cn(
             // Base styles
-            'w-full h-11 rounded-md border bg-white',
+            'w-full min-h-11 rounded-md border bg-white',
             'font-mono text-sm tabular-nums',
-            'transition-all duration-200 ease-out',
+            'transition-all duration-200 ease-out motion-reduce:transition-none',
 
             // Padding based on prefix/suffix
             effectivePrefix ? 'pl-8' : 'pl-4',
@@ -262,12 +265,12 @@ export function NumericInput({
             'py-2',
 
             // Focus states (Press On brand)
-            'focus:outline-none focus:ring-2 focus:ring-beige focus:border-beige',
+            'focus:outline-none focus:ring-2 focus:ring-presson-accent/25 focus:border-presson-accent',
 
             // Error states
             error
               ? 'border-pov-error focus:ring-pov-error/20 focus:border-pov-error'
-              : 'border-lightGray hover:border-charcoal/30',
+              : 'border-presson-borderSubtle hover:border-presson-accent/30',
 
             // Disabled states
             disabled ? 'bg-lightGray cursor-not-allowed opacity-60' : 'bg-white',

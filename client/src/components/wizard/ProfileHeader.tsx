@@ -2,7 +2,7 @@
  * ProfileHeader - Header for sector profile with actions
  *
  * Features:
- * - Profile name with default badge
+ * - Profile name
  * - Stage count and last edited timestamp
  * - Action buttons (Rename, Duplicate, Delete, Add Stage)
  * - Responsive layout
@@ -11,7 +11,6 @@
 import React from 'react';
 import { Copy, Trash2, Edit2, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
 interface ProfileHeaderProps {
@@ -38,17 +37,10 @@ export function ProfileHeader({
   className,
 }: ProfileHeaderProps) {
   return (
-    <div className={cn('flex items-center justify-between mb-8', className)}>
+    <div className={cn('mb-4 flex flex-wrap items-center justify-between gap-3', className)}>
       <div>
-        <div className="flex items-center gap-3 mb-1">
-          <h2 className="text-2xl font-bold text-pov-charcoal font-poppins">{profileName}</h2>
-          {isDefault && (
-            <Badge variant="secondary" className="text-xs">
-              Default Profile
-            </Badge>
-          )}
-        </div>
-        <p className="text-sm text-charcoal-500 font-poppins">
+        <h2 className="mb-1 text-xl font-bold text-presson-text font-inter">{profileName}</h2>
+        <p className="text-sm text-presson-textMuted font-poppins">
           {stageCount} investment stage{stageCount !== 1 ? 's' : ''} defined
           {lastEdited ? ` - Last edited ${lastEdited}` : ''}
         </p>
@@ -84,17 +76,10 @@ export function ProfileHeader({
           </Button>
         )}
         {onAddStage && (
-          <>
-            <div className="w-px h-6 bg-charcoal-300 mx-2" />
-            <Button
-              size="sm"
-              onClick={onAddStage}
-              className="bg-pov-charcoal hover:bg-charcoal-700 text-pov-white"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Add Stage
-            </Button>
-          </>
+          <Button type="button" onClick={onAddStage} className="min-h-11">
+            <Plus className="w-4 h-4" />
+            Add Stage
+          </Button>
         )}
       </div>
     </div>

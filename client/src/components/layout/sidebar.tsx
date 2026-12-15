@@ -1,9 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { Link, useLocation } from 'wouter';
 import { useFundContext } from '@/contexts/FundContext';
-import { POVIcon } from '@/components/ui/POVLogo';
-import { BRANDING } from '@/config/branding';
 import {
   getNavigationItems,
   getFooterNavigationItems,
@@ -12,19 +10,19 @@ import {
   type NavigationContext,
   type NavigationItem,
 } from './navigation-config';
-import { Plus } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen, Plus } from 'lucide-react';
 
 interface SidebarProps {
   activeModule: string;
   className?: string;
 }
 
-function baseNavClassName(isHovered: boolean, isActive: boolean, isDisabled: boolean): string {
+function baseNavClassName(expanded: boolean, isActive: boolean, isDisabled: boolean): string {
   return cn(
     'w-full min-h-11 min-w-11 flex items-center rounded-md transition-colors font-poppins relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charcoal/40 focus-visible:ring-offset-2',
-    isHovered ? 'space-x-3 px-3 py-2.5' : 'justify-center p-2.5',
+    expanded ? 'space-x-3 px-3 py-2.5' : 'justify-center p-2.5',
     isDisabled
-      ? 'text-charcoal-300 cursor-not-allowed bg-pov-gray'
+      ? 'text-charcoal-400 cursor-not-allowed'
       : isActive
         ? 'bg-pov-charcoal text-pov-white font-medium'
         : 'text-pov-charcoal hover:bg-pov-gray'
@@ -33,11 +31,11 @@ function baseNavClassName(isHovered: boolean, isActive: boolean, isDisabled: boo
 
 function NavItemContent({
   item,
-  isHovered,
+  expanded,
   isActive,
 }: {
   item: NavigationItem;
-  isHovered: boolean;
+  expanded: boolean;
   isActive: boolean;
 }) {
   const Icon = item.icon;
@@ -45,13 +43,13 @@ function NavItemContent({
   return (
     <>
       <Icon className="h-5 w-5 flex-shrink-0 pointer-events-none" />
-      {isHovered && (
+      {expanded && (
         <span className={cn('text-sm whitespace-nowrap', isActive && 'font-medium')}>
           {item.label}
         </span>
       )}
 
-      {!isHovered && (
+      {!expanded && (
         <div className="absolute left-full ml-2 px-2 py-1 bg-pov-charcoal text-pov-white text-xs rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50">
           {item.label}
         </div>
@@ -62,11 +60,11 @@ function NavItemContent({
 
 function FooterNavItemContent({
   item,
-  isHovered,
+  expanded,
   isActive,
 }: {
   item: NavigationItem;
-  isHovered: boolean;
+  expanded: boolean;
   isActive: boolean;
 }) {
   const Icon = item.icon;
@@ -74,13 +72,13 @@ function FooterNavItemContent({
   return (
     <>
       <Icon className="h-4 w-4 flex-shrink-0 pointer-events-none" />
-      {isHovered && (
+      {expanded && (
         <span className={cn('text-sm whitespace-nowrap', isActive && 'font-medium')}>
           {item.label}
         </span>
       )}
 
-      {!isHovered && (
+      {!expanded && (
         <div className="absolute left-full ml-2 px-2 py-1 bg-pov-charcoal text-pov-white text-xs rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50">
           {item.label}
         </div>
@@ -94,31 +92,31 @@ function NavigationButton({
   href,
   isActive,
   isDisabled,
-  isHovered,
+  expanded,
   compact = false,
 }: {
   item: NavigationItem;
   href: string | null;
   isActive: boolean;
   isDisabled: boolean;
-  isHovered: boolean;
+  expanded: boolean;
   compact?: boolean;
 }) {
-  const title = !isHovered ? item.label : undefined;
-  const ariaLabel = !isHovered ? item.label : undefined;
+  const title = !expanded ? item.label : undefined;
+  const ariaLabel = !expanded ? item.label : undefined;
   const disabledReason = isDisabled ? 'Complete fund setup to access this route.' : undefined;
   const disabledReasonId = disabledReason ? `sidebar-disabled-reason-${item.id}` : undefined;
   const className = compact
     ? cn(
         'w-full min-h-11 min-w-11 flex items-center rounded-md transition-colors font-poppins relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charcoal/40 focus-visible:ring-offset-2',
-        isHovered ? 'space-x-3 px-3 py-2' : 'justify-center p-2',
+        expanded ? 'space-x-3 px-3 py-2' : 'justify-center p-2',
         isActive
           ? 'bg-pov-charcoal text-pov-white font-medium'
           : isDisabled
-            ? 'text-charcoal-300 cursor-not-allowed bg-pov-gray'
+            ? 'text-charcoal-400 cursor-not-allowed'
             : 'text-pov-charcoal hover:bg-pov-gray hover:text-charcoal-700'
       )
-    : baseNavClassName(isHovered, isActive, isDisabled);
+    : baseNavClassName(expanded, isActive, isDisabled);
 
   if (href && !isDisabled) {
     return (
@@ -131,9 +129,9 @@ function NavigationButton({
         data-active={isActive ? 'true' : 'false'}
       >
         {compact ? (
-          <FooterNavItemContent item={item} isHovered={isHovered} isActive={isActive} />
+          <FooterNavItemContent item={item} expanded={expanded} isActive={isActive} />
         ) : (
-          <NavItemContent item={item} isHovered={isHovered} isActive={isActive} />
+          <NavItemContent item={item} expanded={expanded} isActive={isActive} />
         )}
       </Link>
     );
@@ -156,18 +154,18 @@ function NavigationButton({
         </span>
       )}
       {compact ? (
-        <FooterNavItemContent item={item} isHovered={isHovered} isActive={isActive} />
+        <FooterNavItemContent item={item} expanded={expanded} isActive={isActive} />
       ) : (
-        <NavItemContent item={item} isHovered={isHovered} isActive={isActive} />
+        <NavItemContent item={item} expanded={expanded} isActive={isActive} />
       )}
     </button>
   );
 }
 
 export default function Sidebar({ activeModule, className }: SidebarProps) {
-  const [isHovered, setIsHovered] = useState(false);
-  const [isFocused, setIsFocused] = useState(false);
-  const isExpanded = isHovered || isFocused;
+  const [isExpanded, setIsExpanded] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const ToggleIcon = isExpanded ? PanelLeftClose : PanelLeftOpen;
   const [location] = useLocation();
   const { needsSetup, currentFund } = useFundContext();
 
@@ -182,45 +180,40 @@ export default function Sidebar({ activeModule, className }: SidebarProps) {
   return (
     <aside
       className={cn(
-        'bg-white shadow-card border-r border-beige-200 flex-shrink-0 flex flex-col transition-all duration-300 ease-in-out',
-        isExpanded ? 'w-64' : 'w-16',
+        'flex h-full flex-col border-r border-presson-borderSubtle bg-presson-surface',
+        isExpanded ? 'w-64 shadow-presson-lg' : 'w-16',
         className
       )}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      onFocusCapture={() => setIsFocused(true)}
+      onFocusCapture={(event) => {
+        if (event.target !== toggle.current && event.target.matches(':focus-visible'))
+          setIsExpanded(true);
+      }}
       onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setIsFocused(false);
+        if (!event.currentTarget.contains(event.relatedTarget)) setIsExpanded(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && isExpanded) {
+          setIsExpanded(false);
+          toggle.current?.focus();
+        }
       }}
     >
-      <div className="p-3 border-b border-charcoal/7 bg-pov-charcoal">
-        <div className="flex items-center mb-4">
-          <div className="flex items-center justify-center w-10 h-10">
-            <POVIcon variant="white" size="md" />
-          </div>
-          <div
-            className={`ml-3 whitespace-nowrap transition-opacity duration-300 ${isExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none'} overflow-hidden`}
-          >
-            <p className="font-inter font-bold text-lg text-pov-white whitespace-nowrap">
-              {BRANDING.app.nameStyled}
-            </p>
-            <p className="font-poppins text-xs text-charcoal-300 whitespace-nowrap">
-              Fund Management
-            </p>
-          </div>
-        </div>
-        {currentFund && (
-          <div
-            aria-hidden={!isExpanded}
-            className={cn(
-              'h-16 overflow-hidden bg-white/10 rounded-lg px-3 py-2 border border-white/10',
-              !isExpanded && 'invisible'
-            )}
-          >
-            <p className="font-poppins font-medium text-sm text-pov-white truncate">
-              {currentFund.name}
-            </p>
-            <p className="font-mono text-xs text-charcoal-300 mt-1">
+      <div className="border-b border-presson-borderSubtle p-2">
+        <button
+          type="button"
+          aria-label={isExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
+          aria-expanded={isExpanded}
+          ref={toggle}
+          onClick={() => setIsExpanded(!isExpanded)}
+          className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-sm font-medium hover:bg-presson-surfaceSubtle focus-visible:ring-2 focus-visible:ring-presson-accent"
+        >
+          <ToggleIcon aria-hidden="true" className="size-5 shrink-0" />
+          {isExpanded && 'Navigation'}
+        </button>
+        {currentFund && isExpanded && (
+          <div className="mt-2 rounded-md bg-presson-surfaceSubtle px-3 py-2">
+            <p className="truncate text-sm font-medium">{currentFund.name}</p>
+            <p className="font-mono text-xs text-presson-textMuted">
               ${(currentFund.size / 1000000).toFixed(0)}M Fund
             </p>
           </div>
@@ -231,14 +224,8 @@ export default function Sidebar({ activeModule, className }: SidebarProps) {
         aria-label="Primary"
         className="flex-1 p-2 overflow-x-hidden overflow-y-auto custom-scrollbar bg-white"
       >
-        {needsSetup && (
-          <div
-            aria-hidden={!isExpanded}
-            className={cn(
-              'w-56 bg-warning/10 border border-warning/50 rounded-lg p-3 mb-4',
-              !isExpanded && 'invisible'
-            )}
-          >
+        {needsSetup && isExpanded && (
+          <div className="mb-4 rounded-lg border border-warning/50 bg-warning/10 p-3">
             <div className="flex items-center space-x-2 mb-2">
               <Plus className="h-4 w-4 text-warning-dark" />
               <span className="font-poppins text-sm font-medium text-warning-dark">
@@ -270,7 +257,7 @@ export default function Sidebar({ activeModule, className }: SidebarProps) {
                   href={href}
                   isActive={isActive}
                   isDisabled={isDisabled}
-                  isHovered={isExpanded}
+                  expanded={isExpanded}
                 />
               </li>
             );
@@ -293,7 +280,7 @@ export default function Sidebar({ activeModule, className }: SidebarProps) {
                     href={href}
                     isActive={isActive}
                     isDisabled={isDisabled}
-                    isHovered={isExpanded}
+                    expanded={isExpanded}
                     compact
                   />
                 </li>

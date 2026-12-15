@@ -76,6 +76,23 @@ describe('AppLayout logout', () => {
     window.history.pushState({}, '', '/');
   });
 
+  it('closes mobile navigation with Escape and returns focus to its toggle', async () => {
+    renderLayout();
+    const toggle = await screen.findByRole('button', { name: 'Navigation' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const navigation = screen.getByRole('navigation', { name: 'Mobile' });
+
+    fireEvent.keyDown(navigation, { key: 'Escape' });
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('navigation', { name: 'Mobile' })).not.toBeInTheDocument();
+    expect(toggle).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Log out' })).toBeEnabled();
+    expect(mocks.apiRequest).not.toHaveBeenCalled();
+  });
+
   it.each(['/forecasting', '/financial-modeling'])(
     'leaves investment metrics to the evidence-backed forecast view at %s',
     async (path) => {
