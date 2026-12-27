@@ -58,7 +58,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node scripts/control-plane/git-guard-hook.mjs"
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/control-plane/git-guard-hook.mjs\""
           }
         ]
       }

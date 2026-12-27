@@ -3,13 +3,15 @@
  * Git Guard Hook - PreToolUse for Bash
  *
  * Intercepts risky git commands and blocks force pushes without acknowledgment.
- * Reads the command from TOOL_INPUT environment variable.
+ * Claude Code and Codex send the event as JSON on stdin. The Pi guard passes the
+ * bare command in TOOL_INPUT. Unreadable input exits 1, which shows as a hook error.
  */
 
 import { execSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { BASH_RULES, matchRules } from '../../.pi/extensions/updog-guard/rules.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '../..');
@@ -21,12 +23,30 @@ if (process.env.CLAUDE_HOOKS_DISABLE === '1') {
   process.exit(0);
 }
 
-const toolInput = process.env.TOOL_INPUT || '';
+const piCommand = process.env.TOOL_INPUT;
+const command = piCommand || (JSON.parse(fs.readFileSync(0, 'utf8')).tool_input?.command ?? '');
 
-// Risky git patterns
-const FORCE_PUSH_PATTERN = /git\s+push\s+.*--force|git\s+push\s+.*-f(?:\s|$)|git\s+push\s+.*--force-with-lease/i;
 const RESET_HARD_PATTERN = /git\s+reset\s+--hard/i;
-const PROTECTED_BRANCH_FORCE = /git\s+push\s+.*--force.*\s+(main|master)(?:\s|$)/i;
+const PROTECTED_BRANCH_RULES = new Set([
+  'force-push-main',
+  'force-push-refspec-main',
+  'force-push-collective',
+  'force-push-implicit', // no branch named, so Git may resolve it to main
+]);
+const INLINE_ACK = /^\s*(?:\w+=\S*\s+)*CLAUDE_ACK_GIT_RISK=1\s/;
+
+// Match each chained command alone, so `git push && rm -f x` is not read as a force push.
+const segments = command.replace(/\\\r?\n/g, ' ').split(/[;&|\n]/);
+const forcePushes = segments.flatMap((segment) => {
+  const ids = matchRules(BASH_RULES, segment).map((rule) => rule.id);
+  if (!ids.some((id) => id.startsWith('force-push'))) return [];
+  return {
+    protectedBranch: ids.some((id) => PROTECTED_BRANCH_RULES.has(id)),
+    // Pi asks the user itself, so an agent-typed acknowledgment must not count there.
+    acknowledged:
+      process.env.CLAUDE_ACK_GIT_RISK === '1' || (!piCommand && INLINE_ACK.test(segment)),
+  };
+});
 
 function emitTelemetry(event, details = {}) {
   try {
@@ -60,30 +80,31 @@ function emitTelemetry(event, details = {}) {
 }
 
 // Check if command is a force push
-if (FORCE_PUSH_PATTERN.test(toolInput)) {
+if (forcePushes.length > 0) {
   // Check for protected branch
-  if (PROTECTED_BRANCH_FORCE.test(toolInput)) {
-    console.error('BLOCKED: Force push to main/master is not allowed.');
-    console.error('This is a protected branch. Use a PR workflow instead.');
-    emitTelemetry('force_push_blocked', { command: toolInput.slice(0, 200), reason: 'protected_branch' });
+  if (forcePushes.some((push) => push.protectedBranch)) {
+    console.error('BLOCKED: This force push targets, or could reach, main/master.');
+    console.error('That is a protected branch. Use a PR workflow instead.');
+    console.error('For another branch, name it: git push --force-with-lease origin <branch>');
+    emitTelemetry('force_push_blocked', { command: command.slice(0, 200), reason: 'protected_branch' });
     process.exit(2);
   }
 
   // Check for acknowledgment
-  if (process.env.CLAUDE_ACK_GIT_RISK !== '1') {
+  if (!forcePushes.every((push) => push.acknowledged)) {
     console.error('BLOCKED: Force push requires explicit acknowledgment.');
-    console.error('Set CLAUDE_ACK_GIT_RISK=1 to proceed.');
+    console.error('Prefix the push with CLAUDE_ACK_GIT_RISK=1 to proceed.');
     console.error('Consider using /checkpoint before this operation.');
-    emitTelemetry('force_push_blocked', { command: toolInput.slice(0, 200), reason: 'no_acknowledgment' });
+    emitTelemetry('force_push_blocked', { command: command.slice(0, 200), reason: 'no_acknowledgment' });
     process.exit(2);
   }
 
   // Acknowledged - log bypass
-  emitTelemetry('bypass_logged', { command: toolInput.slice(0, 200), reason: 'CLAUDE_ACK_GIT_RISK=1' });
+  emitTelemetry('bypass_logged', { command: command.slice(0, 200), reason: 'CLAUDE_ACK_GIT_RISK=1' });
 }
 
 // Check for reset --hard
-if (RESET_HARD_PATTERN.test(toolInput)) {
+if (RESET_HARD_PATTERN.test(command)) {
   if (process.env.CLAUDE_ACK_GIT_RISK !== '1') {
     console.error('WARNING: git reset --hard detected.');
     console.error('This will discard uncommitted changes.');
