@@ -118,12 +118,13 @@ interface TestUser {
   lpId?: number;
 }
 
-function makeApp(user?: TestUser) {
+// Defaults to a fund-scoped team analyst; pass null to mount with no identity.
+function makeApp(principal: TestUser | null = user('analyst')) {
   const app = express();
   app.use(express.json());
-  if (user !== undefined) {
+  if (principal !== null) {
     app.use((req, _res, next) => {
-      (req as Request & { user: TestUser }).user = user;
+      (req as Request & { user: TestUser }).user = principal;
       next();
     });
   }
@@ -422,9 +423,10 @@ describe('KPI observation routes', () => {
   );
 
   it.each([
-    ['non-team user', user('user')],
-    ['LP-linked analyst', user('analyst', 77)],
-  ])('denies %s before every KPI mutation', async (_label, principal) => {
+    ['no identity', null, 'WRITE_ROLE_REQUIRED'],
+    ['non-team user', user('user'), 'WRITE_ROLE_REQUIRED'],
+    ['LP-linked analyst', user('analyst', 77), 'TEAM_WRITE_REQUIRED'],
+  ] as const)('denies %s before every KPI mutation', async (_label, principal, code) => {
     const app = makeApp(principal);
     const responses = await Promise.all([
       request(app)
@@ -443,10 +445,7 @@ describe('KPI observation routes', () => {
 
     expect(responses.map((response) => response.status)).toEqual([403, 403, 403]);
     for (const response of responses) {
-      expect(response.body).toMatchObject({
-        error: 'Forbidden',
-        code: 'TEAM_WRITE_REQUIRED',
-      });
+      expect(response.body).toMatchObject({ error: 'Forbidden', code });
     }
     expect(serviceState.createKpiObservation).not.toHaveBeenCalled();
     expect(serviceState.loadKpiObservation).not.toHaveBeenCalled();

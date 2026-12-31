@@ -20,6 +20,7 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
 
+import { TEAM_WRITE_ROLES } from '@shared/auth/effective-roles';
 import { parseFundIdParam } from '@shared/number';
 import {
   KpiObservationImportRequestSchema,
@@ -32,6 +33,7 @@ import {
   type KpiObservationV1,
 } from '@shared/contracts/kpi/kpi-observation-v1.contract';
 
+import { requireWriteRole } from '../lib/auth/jwt';
 import { enforceProvidedFundScope, enforceTeamWriteRole } from '../lib/auth/provided-fund-scope';
 import { parseETag, setETagHeaders, weakETag } from '../lib/http-preconditions';
 import { IdempotentCommandError } from '../lib/idempotent-command';
@@ -208,6 +210,7 @@ router.get(
 
 router.post(
   '/api/funds/:fundId/kpi-observations',
+  requireWriteRole(TEAM_WRITE_ROLES),
   writeLimiter,
   async (req: Request, res: Response) => {
     const fundId = fundIdOrNull(req, res);
@@ -254,6 +257,7 @@ router.post(
  */
 router.post(
   '/api/funds/:fundId/kpi-observations/imports',
+  requireWriteRole(TEAM_WRITE_ROLES),
   writeLimiter,
   async (req: Request, res: Response) => {
     const fundId = fundIdOrNull(req, res);
@@ -331,6 +335,7 @@ router.post(
  */
 router.patch(
   '/api/funds/:fundId/kpi-observations/:observationId/review',
+  requireWriteRole(TEAM_WRITE_ROLES),
   writeLimiter,
   async (req: Request, res: Response) => {
     const fundId = fundIdOrNull(req, res);

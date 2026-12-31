@@ -131,9 +131,17 @@ describe('ADR-079 KPI observation write guards with real PostgreSQL', () => {
   );
 
   it.each([
-    ['signed service role', () => harness.token(userId, [fundId], 'service')],
-    ['LP-linked analyst', () => harness.token(userId, [fundId], 'analyst', 77)],
-  ])('denies %s on all three rows with zero mutation', async (_label, token) => {
+    [
+      'signed service role',
+      () => harness.token(userId, [fundId], 'service'),
+      'WRITE_ROLE_REQUIRED',
+    ],
+    [
+      'LP-linked analyst',
+      () => harness.token(userId, [fundId], 'analyst', 77),
+      'TEAM_WRITE_REQUIRED',
+    ],
+  ] as const)('denies %s on all three rows with zero mutation', async (_label, token, code) => {
     const credential = token();
     const before = await observationProjection();
     const responses = await Promise.all([
@@ -148,10 +156,7 @@ describe('ADR-079 KPI observation write guards with real PostgreSQL', () => {
 
     expect(responses.map((response) => response.status)).toEqual([403, 403, 403]);
     for (const response of responses) {
-      expect(response.body).toMatchObject({
-        error: 'Forbidden',
-        code: 'TEAM_WRITE_REQUIRED',
-      });
+      expect(response.body).toMatchObject({ error: 'Forbidden', code });
     }
     expect(await observationProjection()).toEqual(before);
   });
@@ -160,7 +165,7 @@ describe('ADR-079 KPI observation write guards with real PostgreSQL', () => {
     [
       'signed service role',
       () => harness.token(userId, [fundId], 'service'),
-      'TEAM_WRITE_REQUIRED',
+      'WRITE_ROLE_REQUIRED',
     ],
     [
       'LP-linked partner',

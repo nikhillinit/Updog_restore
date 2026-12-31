@@ -220,10 +220,11 @@ describe('KPI observation dual-runtime parity', () => {
   });
 
   it('denies an out-of-scope write identically on both runtimes', async () => {
-    // `admin` and `service` principals allow any fund by design, so out-of-scope
-    // denial is asserted with an ordinary `user` principal. Writes are where
-    // fund scope bites: team members keep the repo-wide universal READ posture.
-    const authorization = await authorizationHeader([2], 'user');
+    // `admin` and `service` principals allow any fund by design, and non-team roles
+    // stop at the write-role guard, so out-of-scope denial is asserted with a team
+    // `partner` scoped to another fund. Writes are where fund scope bites: team
+    // members keep the repo-wide universal READ posture.
+    const authorization = await authorizationHeader([2], 'partner');
     const responses = await Promise.all(
       surfaces.map((surface) =>
         request(surface.app)
@@ -236,6 +237,7 @@ describe('KPI observation dual-runtime parity', () => {
 
     expect(responses.map((response) => response.status)).toEqual([403, 403]);
     expect(responses[1]?.body).toEqual(responses[0]?.body);
+    expect(responses[0]?.body).toMatchObject({ error: 'Forbidden', code: 'FUND_ACCESS_DENIED' });
     expect(kpiService.createKpiObservation).not.toHaveBeenCalled();
   });
 
