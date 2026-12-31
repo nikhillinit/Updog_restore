@@ -50,6 +50,52 @@ function csvBase64(): string {
   ).toString('base64');
 }
 
+type SeededObservation = { observationId: number; etag: string };
+
+let reviewTarget: SeededObservation;
+
+async function seedObservation(periodStart: string, periodEnd: string): Promise<SeededObservation> {
+  const admin = harness.token(userId, [fundId], 'admin');
+  const created = await request(harness.app)
+    .post(`/api/funds/${fundId}/kpi-observations`)
+    .set('Authorization', `Bearer ${admin}`)
+    .set('Idempotency-Key', `adr079-kpi-seed-${fundId}-${periodStart}`)
+    .send({ ...CREATE_BODY, periodStart, periodEnd });
+  expect(created.status, JSON.stringify(created.body)).toBe(201);
+  const observationId = Number(created.body.observationId);
+
+  const read = await request(harness.app)
+    .get(`/api/funds/${fundId}/kpi-observations/${observationId}`)
+    .set('Authorization', `Bearer ${admin}`);
+  expect(read.status, JSON.stringify(read.body)).toBe(200);
+  return { observationId, etag: read.headers.etag as string };
+}
+
+/**
+ * Complete, otherwise-valid requests for all three write rows: idempotency key,
+ * valid body, and the live ETag of a seeded observation. Without the guards each
+ * would mutate, so a denial with zero mutation proves the guard, not validation.
+ */
+function sendCompleteWrites(credential: string | null, keyPrefix: string) {
+  const withAuth = (call: request.Test) =>
+    credential === null ? call : call.set('Authorization', `Bearer ${credential}`);
+  return Promise.all([
+    withAuth(request(harness.app).post(`/api/funds/${fundId}/kpi-observations`))
+      .set('Idempotency-Key', `${keyPrefix}-create`)
+      .send(CREATE_BODY),
+    withAuth(request(harness.app).post(`/api/funds/${fundId}/kpi-observations/imports`))
+      .set('Idempotency-Key', `${keyPrefix}-import`)
+      .send({ csvBase64: csvBase64() }),
+    withAuth(
+      request(harness.app).patch(
+        `/api/funds/${fundId}/kpi-observations/${reviewTarget.observationId}/review`
+      )
+    )
+      .set('If-Match', reviewTarget.etag)
+      .send({ reviewStatus: 'accepted', reviewComment: 'Must not persist' }),
+  ]);
+}
+
 describe('ADR-079 KPI observation write guards with real PostgreSQL', () => {
   beforeAll(async () => {
     harness = await createValuationHttpFixture();
@@ -58,6 +104,7 @@ describe('ADR-079 KPI observation write guards with real PostgreSQL', () => {
     userId = seed.userId;
     companyId = seed.companyId;
     CREATE_BODY.portfolioCompanyId = companyId;
+    reviewTarget = await seedObservation('2025-04-01', '2025-06-30');
   }, 180_000);
 
   afterAll(async () => {
@@ -107,6 +154,78 @@ describe('ADR-079 KPI observation write guards with real PostgreSQL', () => {
       });
     }
     expect(await observationProjection()).toEqual(before);
+  });
+
+  it.each([
+    [
+      'signed service role',
+      () => harness.token(userId, [fundId], 'service'),
+      'TEAM_WRITE_REQUIRED',
+    ],
+    [
+      'LP-linked partner',
+      () => harness.token(userId, [fundId], 'partner', 99),
+      'TEAM_WRITE_REQUIRED',
+    ],
+    [
+      'wrong-fund partner',
+      () => harness.token(userId, [fundId + 10_000], 'partner'),
+      'FUND_ACCESS_DENIED',
+    ],
+  ] as const)(
+    'denies %s on complete valid writes against a seeded observation with zero mutation',
+    async (label, token, code) => {
+      const before = await observationProjection();
+      const responses = await sendCompleteWrites(
+        token(),
+        `adr079-kpi-denied-${label.replaceAll(' ', '-')}`
+      );
+
+      expect(responses.map((response) => response.status)).toEqual([403, 403, 403]);
+      for (const response of responses) {
+        expect(response.body).toMatchObject({ error: 'Forbidden', code });
+      }
+      expect(await observationProjection()).toEqual(before);
+    }
+  );
+
+  it('rejects unauthenticated complete valid writes with 401 and zero mutation', async () => {
+    const before = await observationProjection();
+    const responses = await sendCompleteWrites(null, 'adr079-kpi-unauthenticated');
+
+    expect(
+      responses.map((response) => response.status),
+      JSON.stringify(responses.map((response) => response.body))
+    ).toEqual([401, 401, 401]);
+    expect(await observationProjection()).toEqual(before);
+  });
+
+  it('lets a fund-scoped analyst accept a seeded observation', async () => {
+    const analyst = harness.token(userId, [fundId], 'analyst');
+    const target = await seedObservation('2025-01-01', '2025-03-31');
+
+    const reviewed = await request(harness.app)
+      .patch(`/api/funds/${fundId}/kpi-observations/${target.observationId}/review`)
+      .set('Authorization', `Bearer ${analyst}`)
+      .set('If-Match', target.etag)
+      .send({ reviewStatus: 'accepted', reviewComment: 'Validated against the source file' });
+
+    expect(reviewed.status, JSON.stringify(reviewed.body)).toBe(200);
+    expect(reviewed.body).toMatchObject({
+      observationId: target.observationId,
+      reviewStatus: 'accepted',
+      version: 2,
+    });
+    expect(
+      (
+        await harness.observer.query(
+          `SELECT review_status, reviewed_by, version
+             FROM kpi_observations
+            WHERE id = $1 AND fund_id = $2`,
+          [target.observationId, fundId]
+        )
+      ).rows
+    ).toEqual([{ review_status: 'accepted', reviewed_by: userId, version: 2 }]);
   });
 
   it('persists an analyst create and partner review through the guarded HTTP routes', async () => {
