@@ -2,8 +2,8 @@
   "schema_version": "1.1.0",
   "phase": "closed",
   "provenance": {
-    "git_head": "2f914956e6f3161dca1bd9591bc550edf3dc0b3d",
-    "snapshot_id": "snapshot:efa506c863f9ae964a3c741109421c9587cf2c86af0e4f2229c52ae7a83b4ba6"
+    "git_head": "2c1c8220ae9b2cbe09f23f523976340bfd38737f",
+    "snapshot_id": "snapshot:8d865a4dbf02bf61844b2520822411241b9660654825cc857bc94f07c452a95f"
   },
   "rows": [
     {
@@ -2498,9 +2498,9 @@
             "deployment": "vercel-api",
             "runtime": "make_app",
             "layer": "unit",
-            "assertion_evidence": "tests/unit/routes/kpi-observations-dual-runtime.contract.test.ts:152",
+            "assertion_evidence": "tests/unit/routes/kpi-observations-dual-runtime.contract.test.ts:154",
             "assertion_confirmed": false,
-            "test_file_sha256": "fcb513e268ca919b94f8eaccfcc156391ecda562aaddb62362038d05ce9cd687"
+            "test_file_sha256": "828c6aae5bb08279512da519b84c65badb5857fd822931cb2d496cd4eee95eb0"
           },
           {
             "row": "api:GET:/api-docs",
@@ -3085,9 +3085,9 @@
             "deployment": "vercel-api",
             "runtime": "make_app",
             "layer": "unit",
-            "assertion_evidence": "tests/unit/routes/kpi-observations-dual-runtime.contract.test.ts:152",
+            "assertion_evidence": "tests/unit/routes/kpi-observations-dual-runtime.contract.test.ts:154",
             "assertion_confirmed": false,
-            "test_file_sha256": "fcb513e268ca919b94f8eaccfcc156391ecda562aaddb62362038d05ce9cd687"
+            "test_file_sha256": "828c6aae5bb08279512da519b84c65badb5857fd822931cb2d496cd4eee95eb0"
           },
           {
             "row": "api:GET:/api-docs.json",
@@ -19573,7 +19573,7 @@
         {
           "deployment": "local-process",
           "runtime": "create_server",
-          "mount_evidence": "server/routes/kpi-observations.ts:153 runtime registration",
+          "mount_evidence": "server/routes/kpi-observations.ts:155 runtime registration",
           "ingresses": [
             {
               "external_path": "/api/funds/:fundId/kpi-observations",
@@ -19584,12 +19584,12 @@
           "conditions": [],
           "definitions": [
             {
-              "site": "server/routes/kpi-observations.ts:153",
+              "site": "server/routes/kpi-observations.ts:155",
               "role": "guard",
               "effective_mount_order": 217
             },
             {
-              "site": "server/routes/kpi-observations.ts:153",
+              "site": "server/routes/kpi-observations.ts:155",
               "role": "handler",
               "effective_mount_order": 217
             }
@@ -19599,8 +19599,8 @@
               "kind": "policy-boundary",
               "boundary": "fund_scope",
               "file": "server/routes/kpi-observations.ts",
-              "line": 168,
-              "evidence": "server/routes/kpi-observations.ts:168 enforces provided fund scope"
+              "line": 170,
+              "evidence": "server/routes/kpi-observations.ts:170 enforces provided fund scope"
             },
             {
               "kind": "policy-boundary",
@@ -19625,7 +19625,7 @@
         {
           "deployment": "vercel-api",
           "runtime": "make_app",
-          "mount_evidence": "server/routes/kpi-observations.ts:153 runtime registration",
+          "mount_evidence": "server/routes/kpi-observations.ts:155 runtime registration",
           "ingresses": [
             {
               "external_path": "/api/funds/:fundId/kpi-observations",
@@ -19636,12 +19636,12 @@
           "conditions": [],
           "definitions": [
             {
-              "site": "server/routes/kpi-observations.ts:153",
+              "site": "server/routes/kpi-observations.ts:155",
               "role": "guard",
               "effective_mount_order": 217
             },
             {
-              "site": "server/routes/kpi-observations.ts:153",
+              "site": "server/routes/kpi-observations.ts:155",
               "role": "handler",
               "effective_mount_order": 217
             }
@@ -19651,8 +19651,8 @@
               "kind": "policy-boundary",
               "boundary": "fund_scope",
               "file": "server/routes/kpi-observations.ts",
-              "line": 168,
-              "evidence": "server/routes/kpi-observations.ts:168 enforces provided fund scope"
+              "line": 170,
+              "evidence": "server/routes/kpi-observations.ts:170 enforces provided fund scope"
             },
             {
               "kind": "policy-boundary",
@@ -19680,7 +19680,7 @@
       "environment": "prod-safe",
       "owner": "gp-team",
       "evidence": [
-        "server/routes/kpi-observations.ts:153"
+        "server/routes/kpi-observations.ts:155"
       ],
       "source_mapping": {
         "kg_node": "api:GET:/api/funds/:fundId/kpi-observations",
@@ -19713,8 +19713,8 @@
           "kind": "policy-boundary",
           "boundary": "fund_scope",
           "file": "server/routes/kpi-observations.ts",
-          "line": 168,
-          "evidence": "server/routes/kpi-observations.ts:168 enforces provided fund scope"
+          "line": 170,
+          "evidence": "server/routes/kpi-observations.ts:170 enforces provided fund scope"
         },
         {
           "kind": "policy-boundary",
@@ -19731,7 +19731,7 @@
           "boundary": "fund_scope",
           "file": "shared/auth/effective-roles.ts",
           "line": 58,
-          "evidence": "shared/auth/effective-roles.ts:58 isTeamRole includes admin; server/routes/kpi-observations.ts:168, server/routes/kpi-observations.ts:168 proves route fund_scope scope"
+          "evidence": "shared/auth/effective-roles.ts:58 isTeamRole includes admin; server/routes/kpi-observations.ts:170, server/routes/kpi-observations.ts:170 proves route fund_scope scope"
         },
         {
           "kind": "identity",
@@ -19739,7 +19739,7 @@
           "boundary": "fund_scope",
           "file": "shared/auth/effective-roles.ts",
           "line": 58,
-          "evidence": "shared/auth/effective-roles.ts:58 isTeamRole includes analyst; server/routes/kpi-observations.ts:168, server/routes/kpi-observations.ts:168 proves route fund_scope scope"
+          "evidence": "shared/auth/effective-roles.ts:58 isTeamRole includes analyst; server/routes/kpi-observations.ts:170, server/routes/kpi-observations.ts:170 proves route fund_scope scope"
         },
         {
           "kind": "identity",
@@ -19747,7 +19747,7 @@
           "boundary": "fund_scope",
           "file": "shared/auth/effective-roles.ts",
           "line": 58,
-          "evidence": "shared/auth/effective-roles.ts:58 isTeamRole includes partner; server/routes/kpi-observations.ts:168, server/routes/kpi-observations.ts:168 proves route fund_scope scope"
+          "evidence": "shared/auth/effective-roles.ts:58 isTeamRole includes partner; server/routes/kpi-observations.ts:170, server/routes/kpi-observations.ts:170 proves route fund_scope scope"
         }
       ],
       "behavior_flags": [],
@@ -19758,18 +19758,18 @@
             "deployment": "local-process",
             "runtime": "create_server",
             "layer": "unit",
-            "assertion_evidence": "tests/unit/routes/kpi-observations.contract.test.ts:36",
+            "assertion_evidence": "tests/unit/routes/kpi-observations.contract.test.ts:42",
             "assertion_confirmed": false,
-            "test_file_sha256": "b57ae097510ed44681f64f86aa731062912215b3c379929bb832111c91ca3d90"
+            "test_file_sha256": "2516af5b42b35d84c52f072cd9d259173e007c2cda42492b8f167287aa2eaf42"
           },
           {
             "row": "api:GET:/api/funds/:fundId/kpi-observations",
             "deployment": "vercel-api",
             "runtime": "make_app",
             "layer": "unit",
-            "assertion_evidence": "tests/unit/routes/kpi-observations.contract.test.ts:36",
+            "assertion_evidence": "tests/unit/routes/kpi-observations.contract.test.ts:42",
             "assertion_confirmed": false,
-            "test_file_sha256": "b57ae097510ed44681f64f86aa731062912215b3c379929bb832111c91ca3d90"
+            "test_file_sha256": "2516af5b42b35d84c52f072cd9d259173e007c2cda42492b8f167287aa2eaf42"
           }
         ],
         "manual": []
@@ -19778,14 +19778,14 @@
       "decision": "in-contract",
       "decision_suggestion": "in-contract",
       "decision_status": "approved",
-      "decision_evidence": "native-codex-independent-review:/root/independent_scoped_review;source=23cd26b8529fe0de4f8f87099f30beb52593e211;evidence=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/independent-source-review.md;sha256=4dda33fff51f707ef429846307d334ab1e2ffb5b788cbf45922f180f69224957;tests=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/behavior-tests.log:3-files-32-tests-passed;owner-approval=direct-user-Approved-2026-10-02",
-      "contract_fingerprint": "128742beed6f0ce6794a380d9778741b5901382c20727247147feb15953c7ab3",
+      "decision_evidence": "scoped-review:f1311-kpi-observations;source=2c1c8220ae9b2cbe09f23f523976340bfd38737f;reviewer=claude-reseed-operator-not-independent;approver=nikhillinit;authorization=owner-directed-local;scope=kpi-observations The authenticated fund-scoped read at server/routes/kpi-observations.ts:170 retains its reads-only disposition. Commits feaf9b610 and 2c1c8220a changed only the three write registrations and imports in this file.",
+      "contract_fingerprint": "ce90d44a9d209c993bd7633d347540164e2215b75a591b20992e4ab655db84cc",
       "approved_source_hashes": [
         "server/app.ts=98220caac7b3a7b0e08cb5d7c59e0eeea56df8f55d861d546687eb0b6ebb2211",
         "server/lib/auth/jwt.ts=914f8b46b6e8925785afec3a12f3472cc93f5b799d77c1637e0a632f7a94c4aa",
         "server/lib/auth/revocation.ts=7cb7db00855775d8fc09d642b9cce532cb13f846ea4ab0a6c267790ce6e86a55",
         "server/lib/public-api-boundary.ts=47d40ea57e0d5d5dcc72958f6bb827e8d485da19167da368c7356a9627fcf178",
-        "server/routes/kpi-observations.ts=331f41c54cff66e8ac5f0805457466be9783f8b0e1a4a994d4714449450a9ef4",
+        "server/routes/kpi-observations.ts=99c9d78fa70e45a87b53ceb8940ce3094a50700dfeeedf0cadbdd8d370456392",
         "server/server.ts=07ef01ef43b1b564d2e86550361ece25204db07891bc9b8c40441c6b90f9b61d",
         "shared/auth/effective-roles.ts=57a54d410368efd835228e14ed10297a3ffc96edfb17ef690f60583ff67cebd4"
       ],
@@ -19829,7 +19829,7 @@
         {
           "deployment": "local-process",
           "runtime": "create_server",
-          "mount_evidence": "server/routes/kpi-observations.ts:181 runtime registration",
+          "mount_evidence": "server/routes/kpi-observations.ts:183 runtime registration",
           "ingresses": [
             {
               "external_path": "/api/funds/:fundId/kpi-observations/:observationId",
@@ -19840,12 +19840,12 @@
           "conditions": [],
           "definitions": [
             {
-              "site": "server/routes/kpi-observations.ts:181",
+              "site": "server/routes/kpi-observations.ts:183",
               "role": "guard",
               "effective_mount_order": 218
             },
             {
-              "site": "server/routes/kpi-observations.ts:181",
+              "site": "server/routes/kpi-observations.ts:183",
               "role": "handler",
               "effective_mount_order": 218
             }
@@ -19855,8 +19855,8 @@
               "kind": "policy-boundary",
               "boundary": "fund_scope",
               "file": "server/routes/kpi-observations.ts",
-              "line": 189,
-              "evidence": "server/routes/kpi-observations.ts:189 enforces provided fund scope"
+              "line": 191,
+              "evidence": "server/routes/kpi-observations.ts:191 enforces provided fund scope"
             },
             {
               "kind": "policy-boundary",
@@ -19881,7 +19881,7 @@
         {
           "deployment": "vercel-api",
           "runtime": "make_app",
-          "mount_evidence": "server/routes/kpi-observations.ts:181 runtime registration",
+          "mount_evidence": "server/routes/kpi-observations.ts:183 runtime registration",
           "ingresses": [
             {
               "external_path": "/api/funds/:fundId/kpi-observations/:observationId",
@@ -19892,12 +19892,12 @@
           "conditions": [],
           "definitions": [
             {
-              "site": "server/routes/kpi-observations.ts:181",
+              "site": "server/routes/kpi-observations.ts:183",
               "role": "guard",
               "effective_mount_order": 218
             },
             {
-              "site": "server/routes/kpi-observations.ts:181",
+              "site": "server/routes/kpi-observations.ts:183",
               "role": "handler",
               "effective_mount_order": 218
             }
@@ -19907,8 +19907,8 @@
               "kind": "policy-boundary",
               "boundary": "fund_scope",
               "file": "server/routes/kpi-observations.ts",
-              "line": 189,
-              "evidence": "server/routes/kpi-observations.ts:189 enforces provided fund scope"
+              "line": 191,
+              "evidence": "server/routes/kpi-observations.ts:191 enforces provided fund scope"
             },
             {
               "kind": "policy-boundary",
@@ -19936,7 +19936,7 @@
       "environment": "prod-safe",
       "owner": "gp-team",
       "evidence": [
-        "server/routes/kpi-observations.ts:181"
+        "server/routes/kpi-observations.ts:183"
       ],
       "source_mapping": {
         "kg_node": "api:GET:/api/funds/:fundId/kpi-observations/:observationId",
@@ -19969,8 +19969,8 @@
           "kind": "policy-boundary",
           "boundary": "fund_scope",
           "file": "server/routes/kpi-observations.ts",
-          "line": 189,
-          "evidence": "server/routes/kpi-observations.ts:189 enforces provided fund scope"
+          "line": 191,
+          "evidence": "server/routes/kpi-observations.ts:191 enforces provided fund scope"
         },
         {
           "kind": "policy-boundary",
@@ -19987,7 +19987,7 @@
           "boundary": "fund_scope",
           "file": "shared/auth/effective-roles.ts",
           "line": 58,
-          "evidence": "shared/auth/effective-roles.ts:58 isTeamRole includes admin; server/routes/kpi-observations.ts:189, server/routes/kpi-observations.ts:189 proves route fund_scope scope"
+          "evidence": "shared/auth/effective-roles.ts:58 isTeamRole includes admin; server/routes/kpi-observations.ts:191, server/routes/kpi-observations.ts:191 proves route fund_scope scope"
         },
         {
           "kind": "identity",
@@ -19995,7 +19995,7 @@
           "boundary": "fund_scope",
           "file": "shared/auth/effective-roles.ts",
           "line": 58,
-          "evidence": "shared/auth/effective-roles.ts:58 isTeamRole includes analyst; server/routes/kpi-observations.ts:189, server/routes/kpi-observations.ts:189 proves route fund_scope scope"
+          "evidence": "shared/auth/effective-roles.ts:58 isTeamRole includes analyst; server/routes/kpi-observations.ts:191, server/routes/kpi-observations.ts:191 proves route fund_scope scope"
         },
         {
           "kind": "identity",
@@ -20003,7 +20003,7 @@
           "boundary": "fund_scope",
           "file": "shared/auth/effective-roles.ts",
           "line": 58,
-          "evidence": "shared/auth/effective-roles.ts:58 isTeamRole includes partner; server/routes/kpi-observations.ts:189, server/routes/kpi-observations.ts:189 proves route fund_scope scope"
+          "evidence": "shared/auth/effective-roles.ts:58 isTeamRole includes partner; server/routes/kpi-observations.ts:191, server/routes/kpi-observations.ts:191 proves route fund_scope scope"
         }
       ],
       "behavior_flags": [],
@@ -20014,18 +20014,18 @@
             "deployment": "local-process",
             "runtime": "create_server",
             "layer": "unit",
-            "assertion_evidence": "tests/unit/routes/kpi-observations.contract.test.ts:36",
+            "assertion_evidence": "tests/unit/routes/kpi-observations.contract.test.ts:42",
             "assertion_confirmed": false,
-            "test_file_sha256": "b57ae097510ed44681f64f86aa731062912215b3c379929bb832111c91ca3d90"
+            "test_file_sha256": "2516af5b42b35d84c52f072cd9d259173e007c2cda42492b8f167287aa2eaf42"
           },
           {
             "row": "api:GET:/api/funds/:fundId/kpi-observations/:observationId",
             "deployment": "vercel-api",
             "runtime": "make_app",
             "layer": "unit",
-            "assertion_evidence": "tests/unit/routes/kpi-observations.contract.test.ts:36",
+            "assertion_evidence": "tests/unit/routes/kpi-observations.contract.test.ts:42",
             "assertion_confirmed": false,
-            "test_file_sha256": "b57ae097510ed44681f64f86aa731062912215b3c379929bb832111c91ca3d90"
+            "test_file_sha256": "2516af5b42b35d84c52f072cd9d259173e007c2cda42492b8f167287aa2eaf42"
           }
         ],
         "manual": []
@@ -20034,14 +20034,14 @@
       "decision": "in-contract",
       "decision_suggestion": "in-contract",
       "decision_status": "approved",
-      "decision_evidence": "native-codex-independent-review:/root/independent_scoped_review;source=23cd26b8529fe0de4f8f87099f30beb52593e211;evidence=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/independent-source-review.md;sha256=4dda33fff51f707ef429846307d334ab1e2ffb5b788cbf45922f180f69224957;tests=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/behavior-tests.log:3-files-32-tests-passed;owner-approval=direct-user-Approved-2026-10-02",
-      "contract_fingerprint": "63a078a819d0c9276e274b13a37f0bbc4d9f876c000db94844afaeb7cac9d2c1",
+      "decision_evidence": "scoped-review:f1311-kpi-observations;source=2c1c8220ae9b2cbe09f23f523976340bfd38737f;reviewer=claude-reseed-operator-not-independent;approver=nikhillinit;authorization=owner-directed-local;scope=kpi-observations The authenticated fund-scoped read at server/routes/kpi-observations.ts:191 retains its reads-only disposition. Commits feaf9b610 and 2c1c8220a changed only the three write registrations and imports in this file.",
+      "contract_fingerprint": "f84fce9e0d70e54bfc1a203960a74a446955fbe08429368182211dba57a4e99a",
       "approved_source_hashes": [
         "server/app.ts=98220caac7b3a7b0e08cb5d7c59e0eeea56df8f55d861d546687eb0b6ebb2211",
         "server/lib/auth/jwt.ts=914f8b46b6e8925785afec3a12f3472cc93f5b799d77c1637e0a632f7a94c4aa",
         "server/lib/auth/revocation.ts=7cb7db00855775d8fc09d642b9cce532cb13f846ea4ab0a6c267790ce6e86a55",
         "server/lib/public-api-boundary.ts=47d40ea57e0d5d5dcc72958f6bb827e8d485da19167da368c7356a9627fcf178",
-        "server/routes/kpi-observations.ts=331f41c54cff66e8ac5f0805457466be9783f8b0e1a4a994d4714449450a9ef4",
+        "server/routes/kpi-observations.ts=99c9d78fa70e45a87b53ceb8940ce3094a50700dfeeedf0cadbdd8d370456392",
         "server/server.ts=07ef01ef43b1b564d2e86550361ece25204db07891bc9b8c40441c6b90f9b61d",
         "shared/auth/effective-roles.ts=57a54d410368efd835228e14ed10297a3ffc96edfb17ef690f60583ff67cebd4"
       ],
@@ -56806,7 +56806,7 @@
         {
           "deployment": "local-process",
           "runtime": "create_server",
-          "mount_evidence": "server/routes/kpi-observations.ts:330 runtime registration",
+          "mount_evidence": "server/routes/kpi-observations.ts:336 runtime registration",
           "ingresses": [
             {
               "external_path": "/api/funds/:fundId/kpi-observations/:observationId/review",
@@ -56817,23 +56817,47 @@
           "conditions": [],
           "definitions": [
             {
-              "site": "server/routes/kpi-observations.ts:330",
+              "site": "server/routes/kpi-observations.ts:336",
               "role": "guard",
               "effective_mount_order": 221
             },
             {
-              "site": "server/routes/kpi-observations.ts:330",
+              "site": "server/routes/kpi-observations.ts:336",
               "role": "handler",
               "effective_mount_order": 221
             }
           ],
           "auth_evidence": [
             {
+              "kind": "guard",
+              "role": "admin",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 346,
+              "evidence": "server/routes/kpi-observations.ts:346 enforceTeamWriteRole permits admin",
+              "implementation_file": "server/lib/auth/provided-fund-scope.ts"
+            },
+            {
+              "kind": "guard",
+              "role": "analyst",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 346,
+              "evidence": "server/routes/kpi-observations.ts:346 enforceTeamWriteRole permits analyst",
+              "implementation_file": "server/lib/auth/provided-fund-scope.ts"
+            },
+            {
+              "kind": "guard",
+              "role": "partner",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 346,
+              "evidence": "server/routes/kpi-observations.ts:346 enforceTeamWriteRole permits partner",
+              "implementation_file": "server/lib/auth/provided-fund-scope.ts"
+            },
+            {
               "kind": "policy-boundary",
               "boundary": "fund_scope",
               "file": "server/routes/kpi-observations.ts",
-              "line": 338,
-              "evidence": "server/routes/kpi-observations.ts:338 enforces provided fund scope"
+              "line": 345,
+              "evidence": "server/routes/kpi-observations.ts:345 enforces provided fund scope"
             },
             {
               "kind": "policy-boundary",
@@ -56843,6 +56867,27 @@
               "evidence": "server/server.ts:230 requireSecureContext precedes protected create_server routes",
               "boundary_scope": "create_server",
               "middleware": "requireSecureContext"
+            },
+            {
+              "kind": "guard",
+              "role": "admin",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 338,
+              "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
+            },
+            {
+              "kind": "guard",
+              "role": "analyst",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 338,
+              "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
+            },
+            {
+              "kind": "guard",
+              "role": "partner",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 338,
+              "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
             }
           ],
           "boot_status": "unproven",
@@ -56858,7 +56903,7 @@
         {
           "deployment": "vercel-api",
           "runtime": "make_app",
-          "mount_evidence": "server/routes/kpi-observations.ts:330 runtime registration",
+          "mount_evidence": "server/routes/kpi-observations.ts:336 runtime registration",
           "ingresses": [
             {
               "external_path": "/api/funds/:fundId/kpi-observations/:observationId/review",
@@ -56869,23 +56914,47 @@
           "conditions": [],
           "definitions": [
             {
-              "site": "server/routes/kpi-observations.ts:330",
+              "site": "server/routes/kpi-observations.ts:336",
               "role": "guard",
               "effective_mount_order": 221
             },
             {
-              "site": "server/routes/kpi-observations.ts:330",
+              "site": "server/routes/kpi-observations.ts:336",
               "role": "handler",
               "effective_mount_order": 221
             }
           ],
           "auth_evidence": [
             {
+              "kind": "guard",
+              "role": "admin",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 346,
+              "evidence": "server/routes/kpi-observations.ts:346 enforceTeamWriteRole permits admin",
+              "implementation_file": "server/lib/auth/provided-fund-scope.ts"
+            },
+            {
+              "kind": "guard",
+              "role": "analyst",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 346,
+              "evidence": "server/routes/kpi-observations.ts:346 enforceTeamWriteRole permits analyst",
+              "implementation_file": "server/lib/auth/provided-fund-scope.ts"
+            },
+            {
+              "kind": "guard",
+              "role": "partner",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 346,
+              "evidence": "server/routes/kpi-observations.ts:346 enforceTeamWriteRole permits partner",
+              "implementation_file": "server/lib/auth/provided-fund-scope.ts"
+            },
+            {
               "kind": "policy-boundary",
               "boundary": "fund_scope",
               "file": "server/routes/kpi-observations.ts",
-              "line": 338,
-              "evidence": "server/routes/kpi-observations.ts:338 enforces provided fund scope"
+              "line": 345,
+              "evidence": "server/routes/kpi-observations.ts:345 enforces provided fund scope"
             },
             {
               "kind": "policy-boundary",
@@ -56895,6 +56964,27 @@
               "evidence": "server/app.ts:241 requireApiAuth precedes protected make_app routes",
               "boundary_scope": "make_app",
               "middleware": "requireApiAuth"
+            },
+            {
+              "kind": "guard",
+              "role": "admin",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 338,
+              "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
+            },
+            {
+              "kind": "guard",
+              "role": "analyst",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 338,
+              "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
+            },
+            {
+              "kind": "guard",
+              "role": "partner",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 338,
+              "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
             }
           ],
           "boot_status": "proven",
@@ -56913,7 +57003,7 @@
       "environment": "staged-only",
       "owner": "gp-team",
       "evidence": [
-        "server/routes/kpi-observations.ts:330"
+        "server/routes/kpi-observations.ts:336"
       ],
       "source_mapping": {
         "kg_node": "api:PATCH:/api/funds/:fundId/kpi-observations/:observationId/review",
@@ -56943,11 +57033,56 @@
           "middleware": "requireApiAuth"
         },
         {
+          "kind": "guard",
+          "role": "admin",
+          "file": "server/routes/kpi-observations.ts",
+          "line": 338,
+          "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
+        },
+        {
+          "kind": "guard",
+          "role": "analyst",
+          "file": "server/routes/kpi-observations.ts",
+          "line": 338,
+          "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
+        },
+        {
+          "kind": "guard",
+          "role": "partner",
+          "file": "server/routes/kpi-observations.ts",
+          "line": 338,
+          "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
+        },
+        {
           "kind": "policy-boundary",
           "boundary": "fund_scope",
           "file": "server/routes/kpi-observations.ts",
-          "line": 338,
-          "evidence": "server/routes/kpi-observations.ts:338 enforces provided fund scope"
+          "line": 345,
+          "evidence": "server/routes/kpi-observations.ts:345 enforces provided fund scope"
+        },
+        {
+          "kind": "guard",
+          "role": "admin",
+          "file": "server/routes/kpi-observations.ts",
+          "line": 346,
+          "evidence": "server/routes/kpi-observations.ts:346 enforceTeamWriteRole permits admin",
+          "implementation_file": "server/lib/auth/provided-fund-scope.ts"
+        },
+        {
+          "kind": "guard",
+          "role": "analyst",
+          "file": "server/routes/kpi-observations.ts",
+          "line": 346,
+          "evidence": "server/routes/kpi-observations.ts:346 enforceTeamWriteRole permits analyst",
+          "implementation_file": "server/lib/auth/provided-fund-scope.ts"
+        },
+        {
+          "kind": "guard",
+          "role": "partner",
+          "file": "server/routes/kpi-observations.ts",
+          "line": 346,
+          "evidence": "server/routes/kpi-observations.ts:346 enforceTeamWriteRole permits partner",
+          "implementation_file": "server/lib/auth/provided-fund-scope.ts"
         },
         {
           "kind": "policy-boundary",
@@ -56957,30 +57092,6 @@
           "evidence": "server/server.ts:230 requireSecureContext precedes protected create_server routes",
           "boundary_scope": "create_server",
           "middleware": "requireSecureContext"
-        },
-        {
-          "kind": "identity",
-          "role": "admin",
-          "boundary": "fund_scope",
-          "file": "shared/auth/effective-roles.ts",
-          "line": 58,
-          "evidence": "shared/auth/effective-roles.ts:58 isTeamRole includes admin; server/routes/kpi-observations.ts:338, server/routes/kpi-observations.ts:338 proves route fund_scope scope"
-        },
-        {
-          "kind": "identity",
-          "role": "analyst",
-          "boundary": "fund_scope",
-          "file": "shared/auth/effective-roles.ts",
-          "line": 58,
-          "evidence": "shared/auth/effective-roles.ts:58 isTeamRole includes analyst; server/routes/kpi-observations.ts:338, server/routes/kpi-observations.ts:338 proves route fund_scope scope"
-        },
-        {
-          "kind": "identity",
-          "role": "partner",
-          "boundary": "fund_scope",
-          "file": "shared/auth/effective-roles.ts",
-          "line": 58,
-          "evidence": "shared/auth/effective-roles.ts:58 isTeamRole includes partner; server/routes/kpi-observations.ts:338, server/routes/kpi-observations.ts:338 proves route fund_scope scope"
         }
       ],
       "behavior_flags": [],
@@ -56991,34 +57102,45 @@
             "deployment": "local-process",
             "runtime": "create_server",
             "layer": "unit",
-            "assertion_evidence": "tests/unit/routes/kpi-observations.contract.test.ts:36",
+            "assertion_evidence": "tests/unit/routes/kpi-observations.contract.test.ts:42",
             "assertion_confirmed": false,
-            "test_file_sha256": "b57ae097510ed44681f64f86aa731062912215b3c379929bb832111c91ca3d90"
+            "test_file_sha256": "2516af5b42b35d84c52f072cd9d259173e007c2cda42492b8f167287aa2eaf42"
           },
           {
             "row": "api:PATCH:/api/funds/:fundId/kpi-observations/:observationId/review",
             "deployment": "vercel-api",
             "runtime": "make_app",
             "layer": "unit",
-            "assertion_evidence": "tests/unit/routes/kpi-observations.contract.test.ts:36",
+            "assertion_evidence": "tests/unit/routes/kpi-observations.contract.test.ts:42",
             "assertion_confirmed": false,
-            "test_file_sha256": "b57ae097510ed44681f64f86aa731062912215b3c379929bb832111c91ca3d90"
+            "test_file_sha256": "2516af5b42b35d84c52f072cd9d259173e007c2cda42492b8f167287aa2eaf42"
           }
         ],
-        "manual": []
+        "manual": [
+          {
+            "row": "api:PATCH:/api/funds/:fundId/kpi-observations/:observationId/review",
+            "deployment": "vercel-api",
+            "runtime": "make_app",
+            "layer": "integration",
+            "assertion_evidence": "tests/integration/adr079-kpi-observation-write-guards.pg.test.ts:164 signed service, LP-linked partner, and wrong-fund partner denial on complete valid requests and unchanged fund-scoped PostgreSQL rows through the local makeApp assembly.",
+            "assertion_confirmed": true,
+            "test_file_sha256": "ad6c54e7f1994e4fc260d5311475b32710daa64fb391e330a7fbabcf4526187c"
+          }
+        ]
       },
       "classification": "classified",
       "decision": "in-contract",
       "decision_suggestion": "in-contract",
       "decision_status": "approved",
-      "decision_evidence": "native-codex-independent-review:/root/independent_scoped_review;source=23cd26b8529fe0de4f8f87099f30beb52593e211;evidence=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/independent-source-review.md;sha256=4dda33fff51f707ef429846307d334ab1e2ffb5b788cbf45922f180f69224957;tests=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/behavior-tests.log:3-files-32-tests-passed;owner-approval=direct-user-Approved-2026-10-02",
-      "contract_fingerprint": "f39783ca270a3d686a7af7660df195e61de40c4f48d6d91c4828be99cbff3fbd",
+      "decision_evidence": "scoped-review:f1311-kpi-observations;source=2c1c8220ae9b2cbe09f23f523976340bfd38737f;reviewer=claude-reseed-operator-not-independent;approver=nikhillinit;authorization=owner-directed-local;scope=kpi-observations The ADR-072 write-role guard requireWriteRole(TEAM_WRITE_ROLES) from server/lib/auth/jwt.ts at server/routes/kpi-observations.ts:338 runs before the write limiter and fails closed without an identity; verified fund write scope at server/routes/kpi-observations.ts:345 and the team write role, which excludes LP-linked identities, at server/routes/kpi-observations.ts:346 then run before the If-Match precondition, body validation, and the version-checked durable update. Accepting or rejecting an observation is a team write by owner decision on 2026-12-31: admin, partner, or analyst with fund access and no LP link; partner authority applies only where figures become official reporting inputs. tests/integration/adr079-kpi-observation-write-guards.pg.test.ts:208 proves an analyst accept persists. tests/integration/adr079-kpi-observation-write-guards.pg.test.ts:164 denies signed service (WRITE_ROLE_REQUIRED), LP-linked partner (TEAM_WRITE_REQUIRED), and wrong-fund partner (FUND_ACCESS_DENIED) callers on complete valid requests against a seeded observation with unchanged PostgreSQL rows; tests/integration/adr079-kpi-observation-write-guards.pg.test.ts:197 returns 401 for unauthenticated complete writes with zero mutation; tests/unit/routes/kpi-observations.contract.test.ts:426 denies a mount with no identity before any service call.",
+      "contract_fingerprint": "1746d0b8f8a360de1289458405013f65cec76f51bf1eed43b3c23447302e3b1b",
       "approved_source_hashes": [
         "server/app.ts=98220caac7b3a7b0e08cb5d7c59e0eeea56df8f55d861d546687eb0b6ebb2211",
         "server/lib/auth/jwt.ts=914f8b46b6e8925785afec3a12f3472cc93f5b799d77c1637e0a632f7a94c4aa",
+        "server/lib/auth/provided-fund-scope.ts=62fd5c03856a277b89ede50b8398df6e022a43a2f0db835146f61e777742aef0",
         "server/lib/auth/revocation.ts=7cb7db00855775d8fc09d642b9cce532cb13f846ea4ab0a6c267790ce6e86a55",
         "server/lib/public-api-boundary.ts=47d40ea57e0d5d5dcc72958f6bb827e8d485da19167da368c7356a9627fcf178",
-        "server/routes/kpi-observations.ts=331f41c54cff66e8ac5f0805457466be9783f8b0e1a4a994d4714449450a9ef4",
+        "server/routes/kpi-observations.ts=99c9d78fa70e45a87b53ceb8940ce3094a50700dfeeedf0cadbdd8d370456392",
         "server/server.ts=07ef01ef43b1b564d2e86550361ece25204db07891bc9b8c40441c6b90f9b61d",
         "shared/auth/effective-roles.ts=57a54d410368efd835228e14ed10297a3ffc96edfb17ef690f60583ff67cebd4"
       ],
@@ -83942,7 +84064,7 @@
         {
           "deployment": "local-process",
           "runtime": "create_server",
-          "mount_evidence": "server/routes/kpi-observations.ts:209 runtime registration",
+          "mount_evidence": "server/routes/kpi-observations.ts:211 runtime registration",
           "ingresses": [
             {
               "external_path": "/api/funds/:fundId/kpi-observations",
@@ -83953,23 +84075,47 @@
           "conditions": [],
           "definitions": [
             {
-              "site": "server/routes/kpi-observations.ts:209",
+              "site": "server/routes/kpi-observations.ts:211",
               "role": "guard",
               "effective_mount_order": 219
             },
             {
-              "site": "server/routes/kpi-observations.ts:209",
+              "site": "server/routes/kpi-observations.ts:211",
               "role": "handler",
               "effective_mount_order": 219
             }
           ],
           "auth_evidence": [
             {
+              "kind": "guard",
+              "role": "admin",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 219,
+              "evidence": "server/routes/kpi-observations.ts:219 enforceTeamWriteRole permits admin",
+              "implementation_file": "server/lib/auth/provided-fund-scope.ts"
+            },
+            {
+              "kind": "guard",
+              "role": "analyst",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 219,
+              "evidence": "server/routes/kpi-observations.ts:219 enforceTeamWriteRole permits analyst",
+              "implementation_file": "server/lib/auth/provided-fund-scope.ts"
+            },
+            {
+              "kind": "guard",
+              "role": "partner",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 219,
+              "evidence": "server/routes/kpi-observations.ts:219 enforceTeamWriteRole permits partner",
+              "implementation_file": "server/lib/auth/provided-fund-scope.ts"
+            },
+            {
               "kind": "policy-boundary",
               "boundary": "fund_scope",
               "file": "server/routes/kpi-observations.ts",
-              "line": 215,
-              "evidence": "server/routes/kpi-observations.ts:215 enforces provided fund scope"
+              "line": 218,
+              "evidence": "server/routes/kpi-observations.ts:218 enforces provided fund scope"
             },
             {
               "kind": "policy-boundary",
@@ -83979,6 +84125,27 @@
               "evidence": "server/server.ts:230 requireSecureContext precedes protected create_server routes",
               "boundary_scope": "create_server",
               "middleware": "requireSecureContext"
+            },
+            {
+              "kind": "guard",
+              "role": "admin",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 213,
+              "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
+            },
+            {
+              "kind": "guard",
+              "role": "analyst",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 213,
+              "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
+            },
+            {
+              "kind": "guard",
+              "role": "partner",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 213,
+              "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
             }
           ],
           "boot_status": "unproven",
@@ -83994,7 +84161,7 @@
         {
           "deployment": "vercel-api",
           "runtime": "make_app",
-          "mount_evidence": "server/routes/kpi-observations.ts:209 runtime registration",
+          "mount_evidence": "server/routes/kpi-observations.ts:211 runtime registration",
           "ingresses": [
             {
               "external_path": "/api/funds/:fundId/kpi-observations",
@@ -84005,23 +84172,47 @@
           "conditions": [],
           "definitions": [
             {
-              "site": "server/routes/kpi-observations.ts:209",
+              "site": "server/routes/kpi-observations.ts:211",
               "role": "guard",
               "effective_mount_order": 219
             },
             {
-              "site": "server/routes/kpi-observations.ts:209",
+              "site": "server/routes/kpi-observations.ts:211",
               "role": "handler",
               "effective_mount_order": 219
             }
           ],
           "auth_evidence": [
             {
+              "kind": "guard",
+              "role": "admin",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 219,
+              "evidence": "server/routes/kpi-observations.ts:219 enforceTeamWriteRole permits admin",
+              "implementation_file": "server/lib/auth/provided-fund-scope.ts"
+            },
+            {
+              "kind": "guard",
+              "role": "analyst",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 219,
+              "evidence": "server/routes/kpi-observations.ts:219 enforceTeamWriteRole permits analyst",
+              "implementation_file": "server/lib/auth/provided-fund-scope.ts"
+            },
+            {
+              "kind": "guard",
+              "role": "partner",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 219,
+              "evidence": "server/routes/kpi-observations.ts:219 enforceTeamWriteRole permits partner",
+              "implementation_file": "server/lib/auth/provided-fund-scope.ts"
+            },
+            {
               "kind": "policy-boundary",
               "boundary": "fund_scope",
               "file": "server/routes/kpi-observations.ts",
-              "line": 215,
-              "evidence": "server/routes/kpi-observations.ts:215 enforces provided fund scope"
+              "line": 218,
+              "evidence": "server/routes/kpi-observations.ts:218 enforces provided fund scope"
             },
             {
               "kind": "policy-boundary",
@@ -84031,6 +84222,27 @@
               "evidence": "server/app.ts:241 requireApiAuth precedes protected make_app routes",
               "boundary_scope": "make_app",
               "middleware": "requireApiAuth"
+            },
+            {
+              "kind": "guard",
+              "role": "admin",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 213,
+              "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
+            },
+            {
+              "kind": "guard",
+              "role": "analyst",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 213,
+              "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
+            },
+            {
+              "kind": "guard",
+              "role": "partner",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 213,
+              "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
             }
           ],
           "boot_status": "proven",
@@ -84049,7 +84261,7 @@
       "environment": "staged-only",
       "owner": "gp-team",
       "evidence": [
-        "server/routes/kpi-observations.ts:209"
+        "server/routes/kpi-observations.ts:211"
       ],
       "source_mapping": {
         "kg_node": "api:POST:/api/funds/:fundId/kpi-observations",
@@ -84079,11 +84291,56 @@
           "middleware": "requireApiAuth"
         },
         {
+          "kind": "guard",
+          "role": "admin",
+          "file": "server/routes/kpi-observations.ts",
+          "line": 213,
+          "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
+        },
+        {
+          "kind": "guard",
+          "role": "analyst",
+          "file": "server/routes/kpi-observations.ts",
+          "line": 213,
+          "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
+        },
+        {
+          "kind": "guard",
+          "role": "partner",
+          "file": "server/routes/kpi-observations.ts",
+          "line": 213,
+          "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
+        },
+        {
           "kind": "policy-boundary",
           "boundary": "fund_scope",
           "file": "server/routes/kpi-observations.ts",
-          "line": 215,
-          "evidence": "server/routes/kpi-observations.ts:215 enforces provided fund scope"
+          "line": 218,
+          "evidence": "server/routes/kpi-observations.ts:218 enforces provided fund scope"
+        },
+        {
+          "kind": "guard",
+          "role": "admin",
+          "file": "server/routes/kpi-observations.ts",
+          "line": 219,
+          "evidence": "server/routes/kpi-observations.ts:219 enforceTeamWriteRole permits admin",
+          "implementation_file": "server/lib/auth/provided-fund-scope.ts"
+        },
+        {
+          "kind": "guard",
+          "role": "analyst",
+          "file": "server/routes/kpi-observations.ts",
+          "line": 219,
+          "evidence": "server/routes/kpi-observations.ts:219 enforceTeamWriteRole permits analyst",
+          "implementation_file": "server/lib/auth/provided-fund-scope.ts"
+        },
+        {
+          "kind": "guard",
+          "role": "partner",
+          "file": "server/routes/kpi-observations.ts",
+          "line": 219,
+          "evidence": "server/routes/kpi-observations.ts:219 enforceTeamWriteRole permits partner",
+          "implementation_file": "server/lib/auth/provided-fund-scope.ts"
         },
         {
           "kind": "policy-boundary",
@@ -84093,30 +84350,6 @@
           "evidence": "server/server.ts:230 requireSecureContext precedes protected create_server routes",
           "boundary_scope": "create_server",
           "middleware": "requireSecureContext"
-        },
-        {
-          "kind": "identity",
-          "role": "admin",
-          "boundary": "fund_scope",
-          "file": "shared/auth/effective-roles.ts",
-          "line": 58,
-          "evidence": "shared/auth/effective-roles.ts:58 isTeamRole includes admin; server/routes/kpi-observations.ts:215, server/routes/kpi-observations.ts:215 proves route fund_scope scope"
-        },
-        {
-          "kind": "identity",
-          "role": "analyst",
-          "boundary": "fund_scope",
-          "file": "shared/auth/effective-roles.ts",
-          "line": 58,
-          "evidence": "shared/auth/effective-roles.ts:58 isTeamRole includes analyst; server/routes/kpi-observations.ts:215, server/routes/kpi-observations.ts:215 proves route fund_scope scope"
-        },
-        {
-          "kind": "identity",
-          "role": "partner",
-          "boundary": "fund_scope",
-          "file": "shared/auth/effective-roles.ts",
-          "line": 58,
-          "evidence": "shared/auth/effective-roles.ts:58 isTeamRole includes partner; server/routes/kpi-observations.ts:215, server/routes/kpi-observations.ts:215 proves route fund_scope scope"
         }
       ],
       "behavior_flags": [],
@@ -84127,34 +84360,45 @@
             "deployment": "local-process",
             "runtime": "create_server",
             "layer": "unit",
-            "assertion_evidence": "tests/unit/routes/kpi-observations.contract.test.ts:36",
+            "assertion_evidence": "tests/unit/routes/kpi-observations.contract.test.ts:42",
             "assertion_confirmed": false,
-            "test_file_sha256": "b57ae097510ed44681f64f86aa731062912215b3c379929bb832111c91ca3d90"
+            "test_file_sha256": "2516af5b42b35d84c52f072cd9d259173e007c2cda42492b8f167287aa2eaf42"
           },
           {
             "row": "api:POST:/api/funds/:fundId/kpi-observations",
             "deployment": "vercel-api",
             "runtime": "make_app",
             "layer": "unit",
-            "assertion_evidence": "tests/unit/routes/kpi-observations.contract.test.ts:36",
+            "assertion_evidence": "tests/unit/routes/kpi-observations.contract.test.ts:42",
             "assertion_confirmed": false,
-            "test_file_sha256": "b57ae097510ed44681f64f86aa731062912215b3c379929bb832111c91ca3d90"
+            "test_file_sha256": "2516af5b42b35d84c52f072cd9d259173e007c2cda42492b8f167287aa2eaf42"
           }
         ],
-        "manual": []
+        "manual": [
+          {
+            "row": "api:POST:/api/funds/:fundId/kpi-observations",
+            "deployment": "vercel-api",
+            "runtime": "make_app",
+            "layer": "integration",
+            "assertion_evidence": "tests/integration/adr079-kpi-observation-write-guards.pg.test.ts:164 signed service, LP-linked partner, and wrong-fund partner denial on complete valid requests and unchanged fund-scoped PostgreSQL rows through the local makeApp assembly.",
+            "assertion_confirmed": true,
+            "test_file_sha256": "ad6c54e7f1994e4fc260d5311475b32710daa64fb391e330a7fbabcf4526187c"
+          }
+        ]
       },
       "classification": "classified",
       "decision": "in-contract",
       "decision_suggestion": "in-contract",
       "decision_status": "approved",
-      "decision_evidence": "native-codex-independent-review:/root/independent_scoped_review;source=23cd26b8529fe0de4f8f87099f30beb52593e211;evidence=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/independent-source-review.md;sha256=4dda33fff51f707ef429846307d334ab1e2ffb5b788cbf45922f180f69224957;tests=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/behavior-tests.log:3-files-32-tests-passed;owner-approval=direct-user-Approved-2026-10-02",
-      "contract_fingerprint": "bb16bf4389f3b91ca11f4e4006fe9ade572c2142a3ba7b2b5de0a46c5cf0d91c",
+      "decision_evidence": "scoped-review:f1311-kpi-observations;source=2c1c8220ae9b2cbe09f23f523976340bfd38737f;reviewer=claude-reseed-operator-not-independent;approver=nikhillinit;authorization=owner-directed-local;scope=kpi-observations The ADR-072 write-role guard requireWriteRole(TEAM_WRITE_ROLES) from server/lib/auth/jwt.ts at server/routes/kpi-observations.ts:213 runs before the write limiter and fails closed without an identity; verified fund write scope at server/routes/kpi-observations.ts:218 and the team write role, which excludes LP-linked identities, at server/routes/kpi-observations.ts:219 then run before the idempotency key, body validation, and the durable write. tests/integration/adr079-kpi-observation-write-guards.pg.test.ts:164 denies signed service (WRITE_ROLE_REQUIRED), LP-linked partner (TEAM_WRITE_REQUIRED), and wrong-fund partner (FUND_ACCESS_DENIED) callers on complete valid requests against a seeded observation with unchanged PostgreSQL rows; tests/integration/adr079-kpi-observation-write-guards.pg.test.ts:197 returns 401 for unauthenticated complete writes with zero mutation; tests/unit/routes/kpi-observations.contract.test.ts:426 denies a mount with no identity before any service call.",
+      "contract_fingerprint": "6d0d10f64e6f74a9a5aa908b640fe4513c420e9d40322ee16c24ae6205d473bd",
       "approved_source_hashes": [
         "server/app.ts=98220caac7b3a7b0e08cb5d7c59e0eeea56df8f55d861d546687eb0b6ebb2211",
         "server/lib/auth/jwt.ts=914f8b46b6e8925785afec3a12f3472cc93f5b799d77c1637e0a632f7a94c4aa",
+        "server/lib/auth/provided-fund-scope.ts=62fd5c03856a277b89ede50b8398df6e022a43a2f0db835146f61e777742aef0",
         "server/lib/auth/revocation.ts=7cb7db00855775d8fc09d642b9cce532cb13f846ea4ab0a6c267790ce6e86a55",
         "server/lib/public-api-boundary.ts=47d40ea57e0d5d5dcc72958f6bb827e8d485da19167da368c7356a9627fcf178",
-        "server/routes/kpi-observations.ts=331f41c54cff66e8ac5f0805457466be9783f8b0e1a4a994d4714449450a9ef4",
+        "server/routes/kpi-observations.ts=99c9d78fa70e45a87b53ceb8940ce3094a50700dfeeedf0cadbdd8d370456392",
         "server/server.ts=07ef01ef43b1b564d2e86550361ece25204db07891bc9b8c40441c6b90f9b61d",
         "shared/auth/effective-roles.ts=57a54d410368efd835228e14ed10297a3ffc96edfb17ef690f60583ff67cebd4"
       ],
@@ -84198,7 +84442,7 @@
         {
           "deployment": "local-process",
           "runtime": "create_server",
-          "mount_evidence": "server/routes/kpi-observations.ts:254 runtime registration",
+          "mount_evidence": "server/routes/kpi-observations.ts:258 runtime registration",
           "ingresses": [
             {
               "external_path": "/api/funds/:fundId/kpi-observations/imports",
@@ -84209,23 +84453,47 @@
           "conditions": [],
           "definitions": [
             {
-              "site": "server/routes/kpi-observations.ts:254",
+              "site": "server/routes/kpi-observations.ts:258",
               "role": "guard",
               "effective_mount_order": 220
             },
             {
-              "site": "server/routes/kpi-observations.ts:254",
+              "site": "server/routes/kpi-observations.ts:258",
               "role": "handler",
               "effective_mount_order": 220
             }
           ],
           "auth_evidence": [
             {
+              "kind": "guard",
+              "role": "admin",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 266,
+              "evidence": "server/routes/kpi-observations.ts:266 enforceTeamWriteRole permits admin",
+              "implementation_file": "server/lib/auth/provided-fund-scope.ts"
+            },
+            {
+              "kind": "guard",
+              "role": "analyst",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 266,
+              "evidence": "server/routes/kpi-observations.ts:266 enforceTeamWriteRole permits analyst",
+              "implementation_file": "server/lib/auth/provided-fund-scope.ts"
+            },
+            {
+              "kind": "guard",
+              "role": "partner",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 266,
+              "evidence": "server/routes/kpi-observations.ts:266 enforceTeamWriteRole permits partner",
+              "implementation_file": "server/lib/auth/provided-fund-scope.ts"
+            },
+            {
               "kind": "policy-boundary",
               "boundary": "fund_scope",
               "file": "server/routes/kpi-observations.ts",
-              "line": 260,
-              "evidence": "server/routes/kpi-observations.ts:260 enforces provided fund scope"
+              "line": 265,
+              "evidence": "server/routes/kpi-observations.ts:265 enforces provided fund scope"
             },
             {
               "kind": "policy-boundary",
@@ -84235,6 +84503,27 @@
               "evidence": "server/server.ts:230 requireSecureContext precedes protected create_server routes",
               "boundary_scope": "create_server",
               "middleware": "requireSecureContext"
+            },
+            {
+              "kind": "guard",
+              "role": "admin",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 260,
+              "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
+            },
+            {
+              "kind": "guard",
+              "role": "analyst",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 260,
+              "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
+            },
+            {
+              "kind": "guard",
+              "role": "partner",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 260,
+              "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
             }
           ],
           "boot_status": "unproven",
@@ -84250,7 +84539,7 @@
         {
           "deployment": "vercel-api",
           "runtime": "make_app",
-          "mount_evidence": "server/routes/kpi-observations.ts:254 runtime registration",
+          "mount_evidence": "server/routes/kpi-observations.ts:258 runtime registration",
           "ingresses": [
             {
               "external_path": "/api/funds/:fundId/kpi-observations/imports",
@@ -84261,23 +84550,47 @@
           "conditions": [],
           "definitions": [
             {
-              "site": "server/routes/kpi-observations.ts:254",
+              "site": "server/routes/kpi-observations.ts:258",
               "role": "guard",
               "effective_mount_order": 220
             },
             {
-              "site": "server/routes/kpi-observations.ts:254",
+              "site": "server/routes/kpi-observations.ts:258",
               "role": "handler",
               "effective_mount_order": 220
             }
           ],
           "auth_evidence": [
             {
+              "kind": "guard",
+              "role": "admin",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 266,
+              "evidence": "server/routes/kpi-observations.ts:266 enforceTeamWriteRole permits admin",
+              "implementation_file": "server/lib/auth/provided-fund-scope.ts"
+            },
+            {
+              "kind": "guard",
+              "role": "analyst",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 266,
+              "evidence": "server/routes/kpi-observations.ts:266 enforceTeamWriteRole permits analyst",
+              "implementation_file": "server/lib/auth/provided-fund-scope.ts"
+            },
+            {
+              "kind": "guard",
+              "role": "partner",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 266,
+              "evidence": "server/routes/kpi-observations.ts:266 enforceTeamWriteRole permits partner",
+              "implementation_file": "server/lib/auth/provided-fund-scope.ts"
+            },
+            {
               "kind": "policy-boundary",
               "boundary": "fund_scope",
               "file": "server/routes/kpi-observations.ts",
-              "line": 260,
-              "evidence": "server/routes/kpi-observations.ts:260 enforces provided fund scope"
+              "line": 265,
+              "evidence": "server/routes/kpi-observations.ts:265 enforces provided fund scope"
             },
             {
               "kind": "policy-boundary",
@@ -84287,6 +84600,27 @@
               "evidence": "server/app.ts:241 requireApiAuth precedes protected make_app routes",
               "boundary_scope": "make_app",
               "middleware": "requireApiAuth"
+            },
+            {
+              "kind": "guard",
+              "role": "admin",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 260,
+              "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
+            },
+            {
+              "kind": "guard",
+              "role": "analyst",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 260,
+              "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
+            },
+            {
+              "kind": "guard",
+              "role": "partner",
+              "file": "server/routes/kpi-observations.ts",
+              "line": 260,
+              "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
             }
           ],
           "boot_status": "proven",
@@ -84305,7 +84639,7 @@
       "environment": "staged-only",
       "owner": "gp-team",
       "evidence": [
-        "server/routes/kpi-observations.ts:254"
+        "server/routes/kpi-observations.ts:258"
       ],
       "source_mapping": {
         "kg_node": "api:POST:/api/funds/:fundId/kpi-observations/imports",
@@ -84335,11 +84669,56 @@
           "middleware": "requireApiAuth"
         },
         {
+          "kind": "guard",
+          "role": "admin",
+          "file": "server/routes/kpi-observations.ts",
+          "line": 260,
+          "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
+        },
+        {
+          "kind": "guard",
+          "role": "analyst",
+          "file": "server/routes/kpi-observations.ts",
+          "line": 260,
+          "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
+        },
+        {
+          "kind": "guard",
+          "role": "partner",
+          "file": "server/routes/kpi-observations.ts",
+          "line": 260,
+          "evidence": "requireWriteRole(TEAM_WRITE_ROLES),"
+        },
+        {
           "kind": "policy-boundary",
           "boundary": "fund_scope",
           "file": "server/routes/kpi-observations.ts",
-          "line": 260,
-          "evidence": "server/routes/kpi-observations.ts:260 enforces provided fund scope"
+          "line": 265,
+          "evidence": "server/routes/kpi-observations.ts:265 enforces provided fund scope"
+        },
+        {
+          "kind": "guard",
+          "role": "admin",
+          "file": "server/routes/kpi-observations.ts",
+          "line": 266,
+          "evidence": "server/routes/kpi-observations.ts:266 enforceTeamWriteRole permits admin",
+          "implementation_file": "server/lib/auth/provided-fund-scope.ts"
+        },
+        {
+          "kind": "guard",
+          "role": "analyst",
+          "file": "server/routes/kpi-observations.ts",
+          "line": 266,
+          "evidence": "server/routes/kpi-observations.ts:266 enforceTeamWriteRole permits analyst",
+          "implementation_file": "server/lib/auth/provided-fund-scope.ts"
+        },
+        {
+          "kind": "guard",
+          "role": "partner",
+          "file": "server/routes/kpi-observations.ts",
+          "line": 266,
+          "evidence": "server/routes/kpi-observations.ts:266 enforceTeamWriteRole permits partner",
+          "implementation_file": "server/lib/auth/provided-fund-scope.ts"
         },
         {
           "kind": "policy-boundary",
@@ -84349,30 +84728,6 @@
           "evidence": "server/server.ts:230 requireSecureContext precedes protected create_server routes",
           "boundary_scope": "create_server",
           "middleware": "requireSecureContext"
-        },
-        {
-          "kind": "identity",
-          "role": "admin",
-          "boundary": "fund_scope",
-          "file": "shared/auth/effective-roles.ts",
-          "line": 58,
-          "evidence": "shared/auth/effective-roles.ts:58 isTeamRole includes admin; server/routes/kpi-observations.ts:260, server/routes/kpi-observations.ts:260 proves route fund_scope scope"
-        },
-        {
-          "kind": "identity",
-          "role": "analyst",
-          "boundary": "fund_scope",
-          "file": "shared/auth/effective-roles.ts",
-          "line": 58,
-          "evidence": "shared/auth/effective-roles.ts:58 isTeamRole includes analyst; server/routes/kpi-observations.ts:260, server/routes/kpi-observations.ts:260 proves route fund_scope scope"
-        },
-        {
-          "kind": "identity",
-          "role": "partner",
-          "boundary": "fund_scope",
-          "file": "shared/auth/effective-roles.ts",
-          "line": 58,
-          "evidence": "shared/auth/effective-roles.ts:58 isTeamRole includes partner; server/routes/kpi-observations.ts:260, server/routes/kpi-observations.ts:260 proves route fund_scope scope"
         }
       ],
       "behavior_flags": [],
@@ -84383,34 +84738,45 @@
             "deployment": "local-process",
             "runtime": "create_server",
             "layer": "unit",
-            "assertion_evidence": "tests/unit/routes/kpi-observations.contract.test.ts:36",
+            "assertion_evidence": "tests/unit/routes/kpi-observations.contract.test.ts:42",
             "assertion_confirmed": false,
-            "test_file_sha256": "b57ae097510ed44681f64f86aa731062912215b3c379929bb832111c91ca3d90"
+            "test_file_sha256": "2516af5b42b35d84c52f072cd9d259173e007c2cda42492b8f167287aa2eaf42"
           },
           {
             "row": "api:POST:/api/funds/:fundId/kpi-observations/imports",
             "deployment": "vercel-api",
             "runtime": "make_app",
             "layer": "unit",
-            "assertion_evidence": "tests/unit/routes/kpi-observations.contract.test.ts:36",
+            "assertion_evidence": "tests/unit/routes/kpi-observations.contract.test.ts:42",
             "assertion_confirmed": false,
-            "test_file_sha256": "b57ae097510ed44681f64f86aa731062912215b3c379929bb832111c91ca3d90"
+            "test_file_sha256": "2516af5b42b35d84c52f072cd9d259173e007c2cda42492b8f167287aa2eaf42"
           }
         ],
-        "manual": []
+        "manual": [
+          {
+            "row": "api:POST:/api/funds/:fundId/kpi-observations/imports",
+            "deployment": "vercel-api",
+            "runtime": "make_app",
+            "layer": "integration",
+            "assertion_evidence": "tests/integration/adr079-kpi-observation-write-guards.pg.test.ts:164 signed service, LP-linked partner, and wrong-fund partner denial on complete valid requests and unchanged fund-scoped PostgreSQL rows through the local makeApp assembly.",
+            "assertion_confirmed": true,
+            "test_file_sha256": "ad6c54e7f1994e4fc260d5311475b32710daa64fb391e330a7fbabcf4526187c"
+          }
+        ]
       },
       "classification": "classified",
       "decision": "in-contract",
       "decision_suggestion": "in-contract",
       "decision_status": "approved",
-      "decision_evidence": "native-codex-independent-review:/root/independent_scoped_review;source=23cd26b8529fe0de4f8f87099f30beb52593e211;evidence=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/independent-source-review.md;sha256=4dda33fff51f707ef429846307d334ab1e2ffb5b788cbf45922f180f69224957;tests=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/behavior-tests.log:3-files-32-tests-passed;owner-approval=direct-user-Approved-2026-10-02",
-      "contract_fingerprint": "9c1b0e39d09633bae8c61b63bc3663d426197518ca30a9373967fb9ce3349dda",
+      "decision_evidence": "scoped-review:f1311-kpi-observations;source=2c1c8220ae9b2cbe09f23f523976340bfd38737f;reviewer=claude-reseed-operator-not-independent;approver=nikhillinit;authorization=owner-directed-local;scope=kpi-observations The ADR-072 write-role guard requireWriteRole(TEAM_WRITE_ROLES) from server/lib/auth/jwt.ts at server/routes/kpi-observations.ts:260 runs before the write limiter and fails closed without an identity; verified fund write scope at server/routes/kpi-observations.ts:265 and the team write role, which excludes LP-linked identities, at server/routes/kpi-observations.ts:266 then run before the idempotency key, CSV parsing, and every per-row durable write. tests/integration/adr079-kpi-observation-write-guards.pg.test.ts:164 denies signed service (WRITE_ROLE_REQUIRED), LP-linked partner (TEAM_WRITE_REQUIRED), and wrong-fund partner (FUND_ACCESS_DENIED) callers on complete valid requests against a seeded observation with unchanged PostgreSQL rows; tests/integration/adr079-kpi-observation-write-guards.pg.test.ts:197 returns 401 for unauthenticated complete writes with zero mutation; tests/unit/routes/kpi-observations.contract.test.ts:426 denies a mount with no identity before any service call.",
+      "contract_fingerprint": "dc13e4db88cb5f3769ecccad2fc909089db5e1c64a0b072806c5e43a54166b05",
       "approved_source_hashes": [
         "server/app.ts=98220caac7b3a7b0e08cb5d7c59e0eeea56df8f55d861d546687eb0b6ebb2211",
         "server/lib/auth/jwt.ts=914f8b46b6e8925785afec3a12f3472cc93f5b799d77c1637e0a632f7a94c4aa",
+        "server/lib/auth/provided-fund-scope.ts=62fd5c03856a277b89ede50b8398df6e022a43a2f0db835146f61e777742aef0",
         "server/lib/auth/revocation.ts=7cb7db00855775d8fc09d642b9cce532cb13f846ea4ab0a6c267790ce6e86a55",
         "server/lib/public-api-boundary.ts=47d40ea57e0d5d5dcc72958f6bb827e8d485da19167da368c7356a9627fcf178",
-        "server/routes/kpi-observations.ts=331f41c54cff66e8ac5f0805457466be9783f8b0e1a4a994d4714449450a9ef4",
+        "server/routes/kpi-observations.ts=99c9d78fa70e45a87b53ceb8940ce3094a50700dfeeedf0cadbdd8d370456392",
         "server/server.ts=07ef01ef43b1b564d2e86550361ece25204db07891bc9b8c40441c6b90f9b61d",
         "shared/auth/effective-roles.ts=57a54d410368efd835228e14ed10297a3ffc96edfb17ef690f60583ff67cebd4"
       ],
@@ -117242,26 +117608,6 @@
       "contract_fingerprint": "c893d9dc5f565a1100b34f3eb55055b8e650fd2b70cafcebc3bb9534857daafb",
       "evidence": "scoped-review:f1311-investment-ledger;source=6eb559e1d43bb7d8ecd0849e123e0be2fd975f9e;reviewer=codex-reseed-operator-not-independent;approver=nikhillinit;authorization=owner-directed-local;scope=investment-ledger;source-review-only-for-this-exposure"
     },
-    "api:GET:/api/funds/:fundId/kpi-observations|local-process|create_server": {
-      "test_coverage": "none-reviewed",
-      "contract_fingerprint": "128742beed6f0ce6794a380d9778741b5901382c20727247147feb15953c7ab3",
-      "evidence": "native-codex-independent-review:/root/independent_scoped_review;source=23cd26b8529fe0de4f8f87099f30beb52593e211;evidence=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/independent-source-review.md;sha256=4dda33fff51f707ef429846307d334ab1e2ffb5b788cbf45922f180f69224957;tests=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/behavior-tests.log:3-files-32-tests-passed;owner-approval=direct-user-Approved-2026-10-02"
-    },
-    "api:GET:/api/funds/:fundId/kpi-observations|vercel-api|make_app": {
-      "test_coverage": "none-reviewed",
-      "contract_fingerprint": "128742beed6f0ce6794a380d9778741b5901382c20727247147feb15953c7ab3",
-      "evidence": "native-codex-independent-review:/root/independent_scoped_review;source=23cd26b8529fe0de4f8f87099f30beb52593e211;evidence=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/independent-source-review.md;sha256=4dda33fff51f707ef429846307d334ab1e2ffb5b788cbf45922f180f69224957;tests=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/behavior-tests.log:3-files-32-tests-passed;owner-approval=direct-user-Approved-2026-10-02"
-    },
-    "api:GET:/api/funds/:fundId/kpi-observations/:observationId|local-process|create_server": {
-      "test_coverage": "none-reviewed",
-      "contract_fingerprint": "63a078a819d0c9276e274b13a37f0bbc4d9f876c000db94844afaeb7cac9d2c1",
-      "evidence": "native-codex-independent-review:/root/independent_scoped_review;source=23cd26b8529fe0de4f8f87099f30beb52593e211;evidence=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/independent-source-review.md;sha256=4dda33fff51f707ef429846307d334ab1e2ffb5b788cbf45922f180f69224957;tests=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/behavior-tests.log:3-files-32-tests-passed;owner-approval=direct-user-Approved-2026-10-02"
-    },
-    "api:GET:/api/funds/:fundId/kpi-observations/:observationId|vercel-api|make_app": {
-      "test_coverage": "none-reviewed",
-      "contract_fingerprint": "63a078a819d0c9276e274b13a37f0bbc4d9f876c000db94844afaeb7cac9d2c1",
-      "evidence": "native-codex-independent-review:/root/independent_scoped_review;source=23cd26b8529fe0de4f8f87099f30beb52593e211;evidence=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/independent-source-review.md;sha256=4dda33fff51f707ef429846307d334ab1e2ffb5b788cbf45922f180f69224957;tests=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/behavior-tests.log:3-files-32-tests-passed;owner-approval=direct-user-Approved-2026-10-02"
-    },
     "api:GET:/api/funds/:fundId/metrics|local-process|create_server": {
       "test_coverage": "none-reviewed",
       "contract_fingerprint": "b0c60d02ef966c3fce06138946cb13d1ea3c15f247090ea1d18e3063ee8dcf35",
@@ -117902,16 +118248,6 @@
       "contract_fingerprint": "1379da9c683630fdc3311b6cb10a8d7e85bfd500a8b10f9a68abac1287f4befb",
       "evidence": "native-codex-independent-review:/root/independent_scoped_review;source=23cd26b8529fe0de4f8f87099f30beb52593e211;evidence=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/independent-source-review.md;sha256=4dda33fff51f707ef429846307d334ab1e2ffb5b788cbf45922f180f69224957;tests=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/behavior-tests.log:3-files-32-tests-passed;owner-approval=direct-user-Approved-2026-10-02"
     },
-    "api:PATCH:/api/funds/:fundId/kpi-observations/:observationId/review|local-process|create_server": {
-      "test_coverage": "none-reviewed",
-      "contract_fingerprint": "f39783ca270a3d686a7af7660df195e61de40c4f48d6d91c4828be99cbff3fbd",
-      "evidence": "native-codex-independent-review:/root/independent_scoped_review;source=23cd26b8529fe0de4f8f87099f30beb52593e211;evidence=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/independent-source-review.md;sha256=4dda33fff51f707ef429846307d334ab1e2ffb5b788cbf45922f180f69224957;tests=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/behavior-tests.log:3-files-32-tests-passed;owner-approval=direct-user-Approved-2026-10-02"
-    },
-    "api:PATCH:/api/funds/:fundId/kpi-observations/:observationId/review|vercel-api|make_app": {
-      "test_coverage": "none-reviewed",
-      "contract_fingerprint": "f39783ca270a3d686a7af7660df195e61de40c4f48d6d91c4828be99cbff3fbd",
-      "evidence": "native-codex-independent-review:/root/independent_scoped_review;source=23cd26b8529fe0de4f8f87099f30beb52593e211;evidence=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/independent-source-review.md;sha256=4dda33fff51f707ef429846307d334ab1e2ffb5b788cbf45922f180f69224957;tests=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/behavior-tests.log:3-files-32-tests-passed;owner-approval=direct-user-Approved-2026-10-02"
-    },
     "api:POST:/api/admin/funds/:fundId/calculation-modes/current-forecast/resume|local-process|create_server": {
       "test_coverage": "none-reviewed",
       "contract_fingerprint": "76c8f0617003570c0404273c70992187ef87da2503ee229861e212025af83a76",
@@ -118516,26 +118852,6 @@
       "test_coverage": "none-reviewed",
       "contract_fingerprint": "10b4a035742d3ff97b6dfd5dabcae108c98dd8c6da6e3b6ce029392bb29d031b",
       "evidence": "scoped-review:f1311-investment-ledger;source=6eb559e1d43bb7d8ecd0849e123e0be2fd975f9e;reviewer=codex-reseed-operator-not-independent;approver=nikhillinit;authorization=owner-directed-local;scope=investment-ledger;source-review-only-for-this-exposure"
-    },
-    "api:POST:/api/funds/:fundId/kpi-observations|local-process|create_server": {
-      "test_coverage": "none-reviewed",
-      "contract_fingerprint": "bb16bf4389f3b91ca11f4e4006fe9ade572c2142a3ba7b2b5de0a46c5cf0d91c",
-      "evidence": "native-codex-independent-review:/root/independent_scoped_review;source=23cd26b8529fe0de4f8f87099f30beb52593e211;evidence=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/independent-source-review.md;sha256=4dda33fff51f707ef429846307d334ab1e2ffb5b788cbf45922f180f69224957;tests=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/behavior-tests.log:3-files-32-tests-passed;owner-approval=direct-user-Approved-2026-10-02"
-    },
-    "api:POST:/api/funds/:fundId/kpi-observations|vercel-api|make_app": {
-      "test_coverage": "none-reviewed",
-      "contract_fingerprint": "bb16bf4389f3b91ca11f4e4006fe9ade572c2142a3ba7b2b5de0a46c5cf0d91c",
-      "evidence": "native-codex-independent-review:/root/independent_scoped_review;source=23cd26b8529fe0de4f8f87099f30beb52593e211;evidence=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/independent-source-review.md;sha256=4dda33fff51f707ef429846307d334ab1e2ffb5b788cbf45922f180f69224957;tests=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/behavior-tests.log:3-files-32-tests-passed;owner-approval=direct-user-Approved-2026-10-02"
-    },
-    "api:POST:/api/funds/:fundId/kpi-observations/imports|local-process|create_server": {
-      "test_coverage": "none-reviewed",
-      "contract_fingerprint": "9c1b0e39d09633bae8c61b63bc3663d426197518ca30a9373967fb9ce3349dda",
-      "evidence": "native-codex-independent-review:/root/independent_scoped_review;source=23cd26b8529fe0de4f8f87099f30beb52593e211;evidence=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/independent-source-review.md;sha256=4dda33fff51f707ef429846307d334ab1e2ffb5b788cbf45922f180f69224957;tests=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/behavior-tests.log:3-files-32-tests-passed;owner-approval=direct-user-Approved-2026-10-02"
-    },
-    "api:POST:/api/funds/:fundId/kpi-observations/imports|vercel-api|make_app": {
-      "test_coverage": "none-reviewed",
-      "contract_fingerprint": "9c1b0e39d09633bae8c61b63bc3663d426197518ca30a9373967fb9ce3349dda",
-      "evidence": "native-codex-independent-review:/root/independent_scoped_review;source=23cd26b8529fe0de4f8f87099f30beb52593e211;evidence=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/independent-source-review.md;sha256=4dda33fff51f707ef429846307d334ab1e2ffb5b788cbf45922f180f69224957;tests=/Users/nikhil/.codex/task-artifacts/pr1617-ci-20261002/behavior-tests.log:3-files-32-tests-passed;owner-approval=direct-user-Approved-2026-10-02"
     },
     "api:POST:/api/funds/:fundId/metrics/invalidate|local-process|create_server": {
       "test_coverage": "none-reviewed",
@@ -120181,6 +120497,41 @@
       "test_coverage": "none-reviewed",
       "contract_fingerprint": "e8811f75cbefa759291f71ba7de668ea3eb4d498312c5fb4717ad76746469279",
       "evidence": "scoped-review:f1311-metric-runs;source=244f482a6e2d5becc5fb12577a955f5bdd55f083;reviewer=codex-reseed-operator-not-independent;approver=nikhillinit;authorization=owner-directed-local;scope=metric-runs;source-review-only-for-this-exposure"
+    },
+    "api:GET:/api/funds/:fundId/kpi-observations|local-process|create_server": {
+      "test_coverage": "none-reviewed",
+      "contract_fingerprint": "ce90d44a9d209c993bd7633d347540164e2215b75a591b20992e4ab655db84cc",
+      "evidence": "scoped-review:f1311-kpi-observations;source=2c1c8220ae9b2cbe09f23f523976340bfd38737f;reviewer=claude-reseed-operator-not-independent;approver=nikhillinit;authorization=owner-directed-local;scope=kpi-observations;source-review-only-for-this-exposure"
+    },
+    "api:GET:/api/funds/:fundId/kpi-observations|vercel-api|make_app": {
+      "test_coverage": "none-reviewed",
+      "contract_fingerprint": "ce90d44a9d209c993bd7633d347540164e2215b75a591b20992e4ab655db84cc",
+      "evidence": "scoped-review:f1311-kpi-observations;source=2c1c8220ae9b2cbe09f23f523976340bfd38737f;reviewer=claude-reseed-operator-not-independent;approver=nikhillinit;authorization=owner-directed-local;scope=kpi-observations;source-review-only-for-this-exposure"
+    },
+    "api:GET:/api/funds/:fundId/kpi-observations/:observationId|local-process|create_server": {
+      "test_coverage": "none-reviewed",
+      "contract_fingerprint": "f84fce9e0d70e54bfc1a203960a74a446955fbe08429368182211dba57a4e99a",
+      "evidence": "scoped-review:f1311-kpi-observations;source=2c1c8220ae9b2cbe09f23f523976340bfd38737f;reviewer=claude-reseed-operator-not-independent;approver=nikhillinit;authorization=owner-directed-local;scope=kpi-observations;source-review-only-for-this-exposure"
+    },
+    "api:GET:/api/funds/:fundId/kpi-observations/:observationId|vercel-api|make_app": {
+      "test_coverage": "none-reviewed",
+      "contract_fingerprint": "f84fce9e0d70e54bfc1a203960a74a446955fbe08429368182211dba57a4e99a",
+      "evidence": "scoped-review:f1311-kpi-observations;source=2c1c8220ae9b2cbe09f23f523976340bfd38737f;reviewer=claude-reseed-operator-not-independent;approver=nikhillinit;authorization=owner-directed-local;scope=kpi-observations;source-review-only-for-this-exposure"
+    },
+    "api:PATCH:/api/funds/:fundId/kpi-observations/:observationId/review|local-process|create_server": {
+      "test_coverage": "none-reviewed",
+      "contract_fingerprint": "1746d0b8f8a360de1289458405013f65cec76f51bf1eed43b3c23447302e3b1b",
+      "evidence": "scoped-review:f1311-kpi-observations;source=2c1c8220ae9b2cbe09f23f523976340bfd38737f;reviewer=claude-reseed-operator-not-independent;approver=nikhillinit;authorization=owner-directed-local;scope=kpi-observations;source-review-only-for-this-exposure"
+    },
+    "api:POST:/api/funds/:fundId/kpi-observations|local-process|create_server": {
+      "test_coverage": "none-reviewed",
+      "contract_fingerprint": "6d0d10f64e6f74a9a5aa908b640fe4513c420e9d40322ee16c24ae6205d473bd",
+      "evidence": "scoped-review:f1311-kpi-observations;source=2c1c8220ae9b2cbe09f23f523976340bfd38737f;reviewer=claude-reseed-operator-not-independent;approver=nikhillinit;authorization=owner-directed-local;scope=kpi-observations;source-review-only-for-this-exposure"
+    },
+    "api:POST:/api/funds/:fundId/kpi-observations/imports|local-process|create_server": {
+      "test_coverage": "none-reviewed",
+      "contract_fingerprint": "dc13e4db88cb5f3769ecccad2fc909089db5e1c64a0b072806c5e43a54166b05",
+      "evidence": "scoped-review:f1311-kpi-observations;source=2c1c8220ae9b2cbe09f23f523976340bfd38737f;reviewer=claude-reseed-operator-not-independent;approver=nikhillinit;authorization=owner-directed-local;scope=kpi-observations;source-review-only-for-this-exposure"
     }
   },
   "g1_closure": {
@@ -120471,7 +120822,7 @@
   "validation": {
     "passed": true,
     "kg": {
-      "snapshot_id": "snapshot:efa506c863f9ae964a3c741109421c9587cf2c86af0e4f2229c52ae7a83b4ba6",
+      "snapshot_id": "snapshot:8d865a4dbf02bf61844b2520822411241b9660654825cc857bc94f07c452a95f",
       "counts": {
         "APIEndpoint": 416,
         "ClientRoute": 44,

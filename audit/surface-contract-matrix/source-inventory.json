@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1.0",
-  "snapshot_id": "snapshot:efa506c863f9ae964a3c741109421c9587cf2c86af0e4f2229c52ae7a83b4ba6",
+  "snapshot_id": "snapshot:8d865a4dbf02bf61844b2520822411241b9660654825cc857bc94f07c452a95f",
   "row_ids": [
     "api-fn:ANY:/api/telemetry/wizard",
     "api:DELETE:/api/cashflow/:fundId/transactions/:transactionId",
@@ -507,7 +507,7 @@
     "api/_types.ts": "a987351f31d859cc233189163fc1ac24eb7ebd05c8dac0b46772c55295dbd2d6",
     "api/[...slug].ts": "7672947630aaedb829c34f3150d16aa129bc97947c38f8758ed3a8a7ad0f0098",
     "api/telemetry/wizard.ts": "60ce5ce06bc3254d8fe1ac2a6b5b5071cae4522605410a53818b2e330579d22f",
-    "audit/surface-contract-matrix/boot-proofs.json": "74e0de8709f231852b929e2f25a222220ca3ff62bb54a25af6cb96ecd2d7a33b",
+    "audit/surface-contract-matrix/boot-proofs.json": "22ff4a789fda955b3f564c430d520b54566217d82bad0904bb336f83525289c0",
     "audit/surface-contract-matrix/matrix-schema.mjs": "031c440c00db6cf095aeda885d32328ccf534a8abcca33972457d2e896f662ff",
     "audit/surface-contract-matrix/scripts/approve-matrix.mjs": "861ed1888d6a7c2fa65ac7c21c5146af260a6906cb3d4fafb3446c90bda05017",
     "audit/surface-contract-matrix/scripts/boot-proof.mjs": "9b0fbdc28bced02e5a500e573c0a661ca19efae4f8767aba2d40bf2f239c19ba",
@@ -594,7 +594,7 @@
     "server/routes/internal-economics.ts": "47372521fcf9c7bde371d66b8bf340ef40afe127879bbb0cd3f963a513e03dc8",
     "server/routes/investment-ledger.ts": "63bfcef60589fb7e2b29411b569d02a22a0b27e9f847443560852ae430f14c5c",
     "server/routes/investments.ts": "fc458b4d33ca23fe37182c1c3e668cc29365284ecde2a3cfe68437aab2088189",
-    "server/routes/kpi-observations.ts": "331f41c54cff66e8ac5f0805457466be9783f8b0e1a4a994d4714449450a9ef4",
+    "server/routes/kpi-observations.ts": "99c9d78fa70e45a87b53ceb8940ce3094a50700dfeeedf0cadbdd8d370456392",
     "server/routes/liquidity.ts": "8382b981a3280c87006bc24374bf87c8b1d1f24e769d52787874349b7e6b14d2",
     "server/routes/lp-api.schemas.ts": "954bde3a15bac8f8649b231da85fbb8f7ecbbdf3bc5ec8a8a5232d9beec2542d",
     "server/routes/lp-api.ts": "145fee68e1d15db95a034e790ac01a64f51794663f80c109e26ae972bd7bff1c",
@@ -4205,6 +4205,7 @@
     ],
     "server/lib/auth/provided-fund-scope.ts": [
       "api:PATCH:/api/funds/:fundId/decisions/:decisionId",
+      "api:PATCH:/api/funds/:fundId/kpi-observations/:observationId/review",
       "api:PATCH:/api/funds/:fundId/tasks/:taskId",
       "api:POST:/api/funds/:fundId/decisions",
       "api:POST:/api/funds/:fundId/decisions/:decisionId/evidence-links",
@@ -4228,6 +4229,8 @@
       "api:POST:/api/funds/:fundId/investment-ledger/tranches/:trancheId/corrections",
       "api:POST:/api/funds/:fundId/investment-ledger/tranches/:trancheId/ledger-corrections",
       "api:POST:/api/funds/:fundId/investment-ledger/tranches/:trancheId/participations",
+      "api:POST:/api/funds/:fundId/kpi-observations",
+      "api:POST:/api/funds/:fundId/kpi-observations/imports",
       "api:POST:/api/funds/:fundId/reconciliation/cases/:caseId/resolve",
       "api:POST:/api/funds/:fundId/reconciliation/cases/bulk-resolve",
       "api:POST:/api/funds/:fundId/tasks",
@@ -8937,6 +8940,7 @@
       "policy:api:patch:/api/funds/:fundId/kpi-observations/:observationId/review",
       "server/app.ts",
       "server/lib/auth/jwt.ts",
+      "server/lib/auth/provided-fund-scope.ts",
       "server/lib/auth/revocation.ts",
       "server/lib/public-api-boundary.ts",
       "server/routes/kpi-observations.ts",
@@ -10072,6 +10076,7 @@
       "policy:api:post:/api/funds/:fundId/kpi-observations",
       "server/app.ts",
       "server/lib/auth/jwt.ts",
+      "server/lib/auth/provided-fund-scope.ts",
       "server/lib/auth/revocation.ts",
       "server/lib/public-api-boundary.ts",
       "server/routes/kpi-observations.ts",
@@ -10084,6 +10089,7 @@
       "policy:api:post:/api/funds/:fundId/kpi-observations/imports",
       "server/app.ts",
       "server/lib/auth/jwt.ts",
+      "server/lib/auth/provided-fund-scope.ts",
       "server/lib/auth/revocation.ts",
       "server/lib/public-api-boundary.ts",
       "server/routes/kpi-observations.ts",
@@ -11667,7 +11673,7 @@
       "shared/routes/route-governance-registry.ts#normalized-runtime-export"
     ],
     "kg-snapshot": [
-      "snapshot:efa506c863f9ae964a3c741109421c9587cf2c86af0e4f2229c52ae7a83b4ba6"
+      "snapshot:8d865a4dbf02bf61844b2520822411241b9660654825cc857bc94f07c452a95f"
     ]
   },
   "kg_counts": {
