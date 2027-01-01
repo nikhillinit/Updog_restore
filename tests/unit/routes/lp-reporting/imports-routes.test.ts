@@ -11,7 +11,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import express, { type Request, type Response, type NextFunction } from 'express';
 import request from 'supertest';
 
@@ -690,6 +690,12 @@ describe('POST /api/funds/:fundId/imports/valuation-marks/dry-run', () => {
   });
 
   it('returns 200 with future-dated marks excluded from latestNavImported', async () => {
+    // Keep CSV generation and reconciliation on the same side of UTC New Year.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-05-08T00:00:00.000Z') });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+
     const res = await request(buildApp())
       .post('/api/funds/1/imports/valuation-marks/dry-run')
       .send({ sourceType: 'csv', payload: buildValuationCsvWithFutureMark() });
