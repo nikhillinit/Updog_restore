@@ -331,9 +331,7 @@ describe('runValuationMarkDryRun -- orchestrator', () => {
   });
 
   it('pins the complete current valuation dry-run response body', () => {
-    const current = runValuationMarkDryRun(buffer, 'csv', 1);
-
-    expect(current).toEqual({
+    expect(result).toEqual({
       importId: expect.stringMatching(
         /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
       ),
