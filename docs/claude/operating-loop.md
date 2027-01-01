@@ -169,11 +169,13 @@ Create checkpoint and allow continuation:
 
 ### Force Push Protection
 
-Blocked by default. To override:
+Blocked by default. To override, name the branch:
 
 ```bash
-CLAUDE_ACK_GIT_RISK=1 git push --force
+CLAUDE_ACK_GIT_RISK=1 git push --force-with-lease origin <branch>
 ```
+
+Force pushes to `main` or `master`, or with no branch named, stay blocked.
 
 All bypasses logged to telemetry.
 
