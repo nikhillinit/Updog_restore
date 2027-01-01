@@ -126,7 +126,8 @@ function configureEnvironment() {
 
 async function authorizationHeader(
   fundIds: readonly number[] = [1],
-  role = 'admin'
+  role = 'admin',
+  lpId?: number
 ): Promise<string> {
   const { signToken } = await import('../../../server/lib/auth/jwt');
   return `Bearer ${signToken({
@@ -134,6 +135,7 @@ async function authorizationHeader(
     email: 'kpi-collection@example.com',
     role,
     fundIds,
+    ...(lpId === undefined ? {} : { lpId }),
   })}`;
 }
 
@@ -218,10 +220,11 @@ describe('KPI observation dual-runtime parity', () => {
   });
 
   it('denies an out-of-scope write identically on both runtimes', async () => {
-    // `admin` and `service` principals allow any fund by design, so out-of-scope
-    // denial is asserted with an ordinary `user` principal. Writes are where
-    // fund scope bites: team members keep the repo-wide universal READ posture.
-    const authorization = await authorizationHeader([2], 'user');
+    // `admin` and `service` principals allow any fund by design, and non-team roles
+    // stop at the write-role guard, so out-of-scope denial is asserted with a team
+    // `partner` scoped to another fund. Writes are where fund scope bites: team
+    // members keep the repo-wide universal READ posture.
+    const authorization = await authorizationHeader([2], 'partner');
     const responses = await Promise.all(
       surfaces.map((surface) =>
         request(surface.app)
@@ -234,6 +237,28 @@ describe('KPI observation dual-runtime parity', () => {
 
     expect(responses.map((response) => response.status)).toEqual([403, 403]);
     expect(responses[1]?.body).toEqual(responses[0]?.body);
+    expect(responses[0]?.body).toMatchObject({ error: 'Forbidden', code: 'FUND_ACCESS_DENIED' });
+    expect(kpiService.createKpiObservation).not.toHaveBeenCalled();
+  });
+
+  it('denies an LP-linked team role identically on both runtimes before mutation', async () => {
+    const authorization = await authorizationHeader([1], 'analyst', 77);
+    const responses = await Promise.all(
+      surfaces.map((surface) =>
+        request(surface.app)
+          .post('/api/funds/1/kpi-observations')
+          .set('Authorization', authorization)
+          .set('Idempotency-Key', 'kpi-lp-linked')
+          .send(CREATE_BODY)
+      )
+    );
+
+    expect(responses.map((response) => response.status)).toEqual([403, 403]);
+    expect(responses[1]?.body).toEqual(responses[0]?.body);
+    expect(responses[0]?.body).toMatchObject({
+      error: 'Forbidden',
+      code: 'TEAM_WRITE_REQUIRED',
+    });
     expect(kpiService.createKpiObservation).not.toHaveBeenCalled();
   });
 

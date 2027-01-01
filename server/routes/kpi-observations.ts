@@ -20,6 +20,7 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
 
+import { TEAM_WRITE_ROLES } from '@shared/auth/effective-roles';
 import { parseFundIdParam } from '@shared/number';
 import {
   KpiObservationImportRequestSchema,
@@ -32,7 +33,8 @@ import {
   type KpiObservationV1,
 } from '@shared/contracts/kpi/kpi-observation-v1.contract';
 
-import { enforceProvidedFundScope } from '../lib/auth/provided-fund-scope';
+import { requireWriteRole } from '../lib/auth/jwt';
+import { enforceProvidedFundScope, enforceTeamWriteRole } from '../lib/auth/provided-fund-scope';
 import { parseETag, setETagHeaders, weakETag } from '../lib/http-preconditions';
 import { IdempotentCommandError } from '../lib/idempotent-command';
 import { parseInternalEconomicsIdempotencyKey } from '../lib/internal-economics-idempotency-key';
@@ -208,11 +210,13 @@ router.get(
 
 router.post(
   '/api/funds/:fundId/kpi-observations',
+  requireWriteRole(TEAM_WRITE_ROLES),
   writeLimiter,
   async (req: Request, res: Response) => {
     const fundId = fundIdOrNull(req, res);
     if (fundId === null) return undefined;
     if (!(await enforceProvidedFundScope(req, res, fundId, { forWrite: true }))) return undefined;
+    if (!enforceTeamWriteRole(req, res)) return undefined;
 
     const idempotencyKey = idempotencyKeyOrNull(req, res);
     if (idempotencyKey === null) return undefined;
@@ -253,11 +257,13 @@ router.post(
  */
 router.post(
   '/api/funds/:fundId/kpi-observations/imports',
+  requireWriteRole(TEAM_WRITE_ROLES),
   writeLimiter,
   async (req: Request, res: Response) => {
     const fundId = fundIdOrNull(req, res);
     if (fundId === null) return undefined;
     if (!(await enforceProvidedFundScope(req, res, fundId, { forWrite: true }))) return undefined;
+    if (!enforceTeamWriteRole(req, res)) return undefined;
 
     const idempotencyKey = idempotencyKeyOrNull(req, res);
     if (idempotencyKey === null) return undefined;
@@ -329,6 +335,7 @@ router.post(
  */
 router.patch(
   '/api/funds/:fundId/kpi-observations/:observationId/review',
+  requireWriteRole(TEAM_WRITE_ROLES),
   writeLimiter,
   async (req: Request, res: Response) => {
     const fundId = fundIdOrNull(req, res);
@@ -336,6 +343,7 @@ router.patch(
     const observationId = observationIdOrNull(req, res);
     if (observationId === null) return undefined;
     if (!(await enforceProvidedFundScope(req, res, fundId, { forWrite: true }))) return undefined;
+    if (!enforceTeamWriteRole(req, res)) return undefined;
 
     const ifMatch = firstString(req.headers['if-match']);
     if (ifMatch === undefined) {
