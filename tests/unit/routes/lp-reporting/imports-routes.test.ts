@@ -692,7 +692,7 @@ describe('POST /api/funds/:fundId/imports/valuation-marks/dry-run', () => {
   it('returns 200 with future-dated marks excluded from latestNavImported', async () => {
     const res = await request(buildApp())
       .post('/api/funds/1/imports/valuation-marks/dry-run')
-      .send({ sourceType: 'csv', payload: valuationCsvBase64 });
+      .send({ sourceType: 'csv', payload: buildValuationCsvWithFutureMark() });
     expect(res.status).toBe(200);
     expect(res.body.reconciliation.latestNavImported).toBe('16300000.000000');
     const explanations: string[] = res.body.reconciliation.explanations;
