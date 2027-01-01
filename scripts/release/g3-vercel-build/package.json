@@ -7,13 +7,13 @@
   },
   "overrides": {
     "@mapbox/node-pre-gyp": {
-      "tar": "7.5.22"
+      "tar": "8.2.4"
     },
     "@vercel/fun": {
-      "tar": "7.5.22"
+      "tar": "8.2.4"
     },
     "@vercel/python-analysis": {
-      "js-yaml": "4.3.2",
+      "js-yaml": "4.3.3",
       "minimatch": "10.2.3",
       "smol-toml": "1.7.1"
     },

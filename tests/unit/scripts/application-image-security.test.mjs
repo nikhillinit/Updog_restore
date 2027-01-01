@@ -62,7 +62,15 @@ describe.skipIf(process.platform === 'win32')('application runtime image securit
       ({ command, args }) => command === 'apk' && args[0] === 'add'
     );
     expect(installation?.args).toEqual(
-      expect.arrayContaining(['--no-cache', 'dumb-init', 'musl>=1.2.6-r3', 'musl-utils>=1.2.6-r3'])
+      expect.arrayContaining([
+        '--no-cache',
+        'dumb-init',
+        'musl>=1.2.6-r3',
+        'musl-utils>=1.2.6-r3',
+        'busybox>=1.37.0-r35',
+        'busybox-binsh>=1.37.0-r35',
+        'ssl_client>=1.37.0-r35',
+      ])
     );
     expect(commands.find(({ command }) => command === 'rm')?.args).toEqual([
       '-rf',
