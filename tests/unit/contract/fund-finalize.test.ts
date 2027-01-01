@@ -9,7 +9,7 @@
  * because restoreMocks wipes them.
  */
 
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import {
   FundFinalizeV1Schema,
   FundFinalizeResponseV1Schema,
@@ -517,6 +517,12 @@ describe('FundPersistenceService.finalize behavior', () => {
   });
 
   it('passes draft config fields to createFundWithInitialDraft configInput', async () => {
+    // Payload omits vintageYear, so the service defaults it to the current year.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-06-30T12:00:00.000Z'));
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const service = new FundPersistenceService();
 
     const fundRow = {

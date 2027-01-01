@@ -162,7 +162,11 @@ describe('parseValuationMarksCsv -- sample-valuation-marks.csv', () => {
 describe('reconcileValuationMarkImport excludes future-dated marks', () => {
   const buffer = loadFixture('sample-valuation-marks.csv');
   const parsed = parseValuationMarksCsv(buffer, 1);
-  const summary = reconcileValuationMarkImport(parsed.rows);
+  // Compute after the file-level beforeEach pins the clock; describe-body code runs on the real clock.
+  let summary: ReturnType<typeof reconcileValuationMarkImport>;
+  beforeEach(() => {
+    summary = reconcileValuationMarkImport(parsed.rows);
+  });
 
   it('explanations note that future-dated marks were excluded', () => {
     expect(summary.explanations.some((e) => e.includes('future-dated'))).toBe(true);
@@ -301,7 +305,11 @@ describe('runLedgerDryRun -- orchestrator', () => {
 
 describe('runValuationMarkDryRun -- orchestrator', () => {
   const buffer = loadFixture('sample-valuation-marks.csv');
-  const result = runValuationMarkDryRun(buffer, 'csv', 1);
+  // Compute after the file-level beforeEach pins the clock; describe-body code runs on the real clock.
+  let result: ReturnType<typeof runValuationMarkDryRun>;
+  beforeEach(() => {
+    result = runValuationMarkDryRun(buffer, 'csv', 1);
+  });
 
   it('returns a response that conforms to ImportDryRunResponseSchema', () => {
     expect(() => ImportDryRunResponseSchema.parse(result)).not.toThrow();
