@@ -243,6 +243,7 @@ test('authenticated user can publish one fund and persist a distinct second draf
 
     await page.getByTestId('workspace-new-fund').click();
     await expect(page).toHaveURL(/\/fund-setup\?step=1$/);
+    await page.getByTestId('establishment-date').fill('2026-01-01');
     const firstFundId = await createDraftThroughStepOne(page, FIRST_FUND);
     acceptance['firstFundId'] = firstFundId;
 
@@ -536,6 +537,8 @@ test('canary-shaped journey stores a dollar size and a bounded event list', asyn
     await expect(page.getByTestId('fund-workspace')).toBeVisible();
     await page.getByTestId('workspace-new-fund').click();
     await expect(page).toHaveURL(/\/fund-setup\?step=1$/);
+    // Like the release canary, leave establishment blank and use the browser's default year.
+    const vintageYear = await page.evaluate(() => new Date().getFullYear());
     const fundId = await createDraftThroughStepOne(page, CANARY_SHAPED_FUND);
     residue['fundId'] = fundId;
     residue['draftPutsAfterStepOne'] = draftPuts.length;
@@ -555,7 +558,9 @@ test('canary-shaped journey stores a dollar size and a bounded event list', asyn
     const finalizeResponse = await clickPublish(page);
     expect(finalizeResponse.status()).toBe(201);
     await expect(page).toHaveURL(new RegExp(`/fund-model-results/${fundId}$`));
-    await expect(page.getByText('Vintage 2026 | Fund size: $1M', { exact: true })).toBeVisible();
+    await expect(
+      page.getByText(`Vintage ${vintageYear} | Fund size: $1M`, { exact: true })
+    ).toBeVisible();
 
     const fund = await pool.query<{ size: string }>('SELECT size FROM funds WHERE id = $1', [
       fundId,

@@ -24,9 +24,13 @@ describe('collector image security and prepared dependencies', () => {
       /^FROM --platform=linux\/amd64 node:22\.23\.4-alpine3\.24@sha256:[a-f0-9]{64}$/m
     );
     expect(dockerfile).toMatch(
-      /^FROM --platform=\$BUILDPLATFORM golang:1\.26\.11-alpine3\.24@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab AS esbuild-build$/m
+      /^FROM --platform=\$BUILDPLATFORM golang:1\.26\.12-alpine3\.24@sha256:331a6c8bb44067c328e5bf9b1dece056b1583432ece8f14fd160166c12fc98ef AS esbuild-build$/m
     );
     expect(dockerfile).toMatch(/^ENV .*GOAMD64=v1(?:\s|$)/m);
+    for (const pkg of ['busybox', 'busybox-binsh', 'ssl_client'])
+      expect(dockerfile).toContain(`'${pkg}>=1.37.0-r35'`);
+    for (const pkg of ['libcrypto3', 'libssl3'])
+      expect(dockerfile).toContain(`'${pkg}>=3.5.10-r0'`);
     expect(dockerfile).toContain('npm install --global npm@11.21.2 --ignore-scripts');
     expect(dockerfile).toMatch(/^USER node$/m);
     expect(dockerfile).toContain('npm_config_offline=true');
@@ -52,6 +56,8 @@ describe('collector image security and prepared dependencies', () => {
     const installation = dockerfile.slice(dockerfile.indexOf('RUN --mount='));
     expect(installation).toContain('npm ci --prefix /opt/g3 --ignore-scripts');
     expect(installation).toContain('npm ci --include=dev --ignore-scripts');
+    expect(installation).toContain('rm -rf "$npm_deps/promzard" "$npm_deps/tar"');
+    expect(installation).toContain('cp -R /opt/g3/node_modules/tar "$npm_deps/tar"');
     expect(installation).toContain('npm cache clean --force');
     expect(installation.indexOf('npm cache clean --force')).toBeGreaterThan(
       installation.lastIndexOf('cp /rebuilt-esbuild/')

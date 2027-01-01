@@ -1,6 +1,6 @@
 # Rebuild the locked esbuild versions: upstream binaries still embed vulnerable Go.
 # Native compiler cross-compiles amd64; both official images are digest-pinned.
-FROM --platform=$BUILDPLATFORM golang:1.26.11-alpine3.24@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab AS esbuild-build
+FROM --platform=$BUILDPLATFORM golang:1.26.12-alpine3.24@sha256:331a6c8bb44067c328e5bf9b1dece056b1583432ece8f14fd160166c12fc98ef AS esbuild-build
 ENV CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOAMD64=v1 GOTOOLCHAIN=local
 RUN go mod download github.com/evanw/esbuild@v0.25.12 github.com/evanw/esbuild@v0.27.0 \
     && cd /go/pkg/mod/github.com/evanw/esbuild@v0.25.12 \
@@ -17,7 +17,9 @@ ENV npm_config_registry=https://registry.npmjs.org \
     npm_config_audit=false \
     npm_config_fund=false \
     npm_config_update_notifier=false
-RUN npm install --global npm@11.21.2 --ignore-scripts \
+RUN apk add --no-cache 'busybox>=1.37.0-r35' 'busybox-binsh>=1.37.0-r35' 'ssl_client>=1.37.0-r35' \
+        'libcrypto3>=3.5.10-r0' 'libssl3>=3.5.10-r0' \
+    && npm install --global npm@11.21.2 --ignore-scripts \
     && test "$(node --version)" = v22.23.4 \
     && test "$(npm --version)" = 11.21.2
 WORKDIR /opt/g3
@@ -32,6 +34,11 @@ RUN --mount=type=bind,from=esbuild-build,source=/out,target=/rebuilt-esbuild \
     && cp /rebuilt-esbuild/app/esbuild /opt/app/node_modules/@esbuild/linux-x64/bin/esbuild \
     && cp /rebuilt-esbuild/g3/esbuild /opt/g3/node_modules/@esbuild/linux-x64/bin/esbuild \
     && node -e '(async () => { const loaders = ["js", "jsx", "ts", "tsx"]; const supportedOptions = [{ arrow: false }, { "template-literal": false }]; const { runInNewContext } = require("node:vm"); for (const root of ["/opt/app", "/opt/g3"]) { const e = require(root + "/node_modules/esbuild"); const { execFileSync } = require("node:child_process"); if (execFileSync(root + "/node_modules/@esbuild/linux-x64/bin/esbuild", ["--version"], { encoding: "utf8" }).trim() !== e.version) throw new Error("esbuild version mismatch"); const transforms = Array.from({ length: 128 }, (_, index) => { const loader = loaders[index % loaders.length]; const supported = supportedOptions[index % supportedOptions.length]; const define = { FLAG: String(index) }; const source = loader === "ts" || loader === "tsx" ? `const value${index}: number = FLAG + ${index}; globalThis.result = value${index}` : `const value${index} = FLAG + ${index}; globalThis.result = value${index}`; return e.transform(source, { loader, define, supported }).then(({ code }) => { const context = {}; runInNewContext(code, context); if (context.result !== index * 2) throw new Error(`esbuild concurrent transform mismatch: ${root}:${index}`); }); }); await Promise.all(transforms); e.stop(); } })().catch((error) => { console.error(error); process.exit(1); })' \
+    # The offline collector uses npm ls and run. Drop the unused init prompt
+    # and replace npm's bundled tar with the standalone copy from the G3 lock.
+    && npm_deps=/usr/local/lib/node_modules/npm/node_modules \
+    && rm -rf "$npm_deps/promzard" "$npm_deps/tar" \
+    && cp -R /opt/g3/node_modules/tar "$npm_deps/tar" \
     && npm ls --all --prefix /opt/g3 \
     && npm ls --all \
     && npm cache clean --force \

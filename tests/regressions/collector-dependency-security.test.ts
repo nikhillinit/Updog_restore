@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -18,7 +19,7 @@ async function readLock(relativePath: string): Promise<PackageLock> {
 
 describe('collector dependency security', () => {
   it.each([
-    ['vite', '6.4.4'],
+    ['vite', '6.4.6'],
     ['basic-ftp', '6.2.1'],
     ['undici', '7.30.2'],
   ])(
@@ -38,24 +39,26 @@ describe('collector dependency security', () => {
   );
 
   it.each([
-    ['path-to-regexp', { '6': '6.3.0', '8': '8.4.2' }],
-    ['undici', { '6': '6.29.1', '7': '7.30.2' }],
-  ] as const)(
-    'preserves every patched %s major family in the Vercel lock',
-    async (name, versions) => {
-      const lock = await readLock('scripts/release/g3-vercel-build/package-lock.json');
-      const observedMajors = new Set<string>();
-      for (const [location, installed] of Object.entries(lock.packages)) {
-        if (location !== `node_modules/${name}` && !location.endsWith(`/node_modules/${name}`))
-          continue;
-        const major = installed.version?.split('.')[0];
-        if (!major) throw new Error(`Missing version at ${location}`);
-        observedMajors.add(major);
-        expect(installed.version, location).toBe((versions as Record<string, string>)[major]);
-      }
-      expect([...observedMajors].sort()).toEqual(Object.keys(versions).sort());
+    ['root', 'cross-spawn', { '6': '6.0.10', '7': '7.1.2' }],
+    ['Vercel', 'cross-spawn', { '7': '7.1.2' }],
+    ['Vercel', 'tar', { '8': '8.2.4' }],
+    ['Vercel', 'path-to-regexp', { '6': '6.3.0', '8': '8.4.2' }],
+    ['Vercel', 'undici', { '6': '6.29.1', '7': '7.30.2' }],
+  ] as const)('%s lock preserves every patched %s major family', async (scope, name, versions) => {
+    const lock = await readLock(
+      scope === 'root' ? 'package-lock.json' : 'scripts/release/g3-vercel-build/package-lock.json'
+    );
+    const observedMajors = new Set<string>();
+    for (const [location, installed] of Object.entries(lock.packages)) {
+      if (location !== `node_modules/${name}` && !location.endsWith(`/node_modules/${name}`))
+        continue;
+      const major = installed.version?.split('.')[0];
+      if (!major) throw new Error(`Missing version at ${location}`);
+      observedMajors.add(major);
+      expect(installed.version, location).toBe((versions as Record<string, string>)[major]);
     }
-  );
+    expect([...observedMajors].sort()).toEqual(Object.keys(versions).sort());
+  });
 
   it('avoids conflicting inherited override contexts for shared Vercel dependencies', async () => {
     const manifest = JSON.parse(
@@ -103,6 +106,25 @@ describe('collector dependency security', () => {
       }
     }
   );
+
+  it('checks both Markdown and embedded HTML links with the patched DOM utilities', async () => {
+    const fixture = await mkdtemp(path.join(tmpdir(), 'collector-links-'));
+    try {
+      const doc = path.join(fixture, 'links.md');
+      await writeFile(path.join(fixture, 'exists.txt'), 'linked');
+      await writeFile(doc, '[valid](exists.txt) <a href="missing.txt">invalid</a>');
+      const result = spawnSync(process.execPath, ['scripts/check-claude-links.cjs', doc], {
+        encoding: 'utf8',
+        timeout: 10000,
+      });
+      expect(result.status, result.stderr).toBe(1);
+      expect(result.stdout).toContain('exists.txt');
+      expect(result.stdout + result.stderr).toContain('missing.txt');
+      expect(result.stdout + result.stderr).toContain('1 dead link found');
+    } finally {
+      await rm(fixture, { recursive: true, force: true });
+    }
+  });
 
   it('bundles and executes TypeScript through the installed esbuild native binary', async () => {
     const fixture = await mkdtemp(path.join(tmpdir(), 'collector-esbuild-'));
